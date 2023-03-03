@@ -17,3 +17,10 @@ spec:
       kind: Deployment
       name: vpn-gateway
       namespace: vpn-gateway
+
+  dependsOn:
+    - name: cluster-configmaps
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-settings
