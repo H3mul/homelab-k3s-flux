@@ -4,6 +4,8 @@ metadata:
   name: volsync--volsync-system
   namespace: flux-system
 spec:
+  dependsOn:
+  - name: snapshot-controller
   interval: 15m
   path: ./volsync-system
   prune: true # remove any elements later removed from the above path
