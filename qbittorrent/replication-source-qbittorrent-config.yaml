@@ -6,7 +6,7 @@ metadata:
 spec:
   sourcePVC: qbittorrent-config
   trigger:
-    schedule: "0 0 * * *"
+    schedule: ${VOLSYNC_MINIO_BACKUP_SCHEDULE}
   restic:
     repository: qbittorrent-config-restic
 
