@@ -10,14 +10,6 @@ data:
       repository: ghcr.io/onedr0p/sonarr-develop
       tag: 4.0.0.448
 
-    podSecurityContext:
-      runAsUser: ${FILESHARE_USER_ID}
-      runAsGroup: ${FILESHARE_GROUP_ID}
-      fsGroup: ${FILESHARE_GROUP_ID}
-      fsGroupChangePolicy: "OnRootMismatch"
-      supplementalGroups:
-        - 65539
-
     env:
       - name: SONARR__INSTANCE_NAME
         value: Sonarr
@@ -57,6 +49,14 @@ data:
         - secretName: letsencrypt-wildcard-cert-prod
           hosts:
           - *host
+
+    podSecurityContext:
+      runAsUser: ${FILESHARE_USER_ID}
+      runAsGroup: ${FILESHARE_GROUP_ID}
+      fsGroup: ${FILESHARE_GROUP_ID}
+      fsGroupChangePolicy: "OnRootMismatch"
+      supplementalGroups:
+        - 65539
 
     persistence:
       config:
