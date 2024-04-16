@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: syncthing-data
+  namespace: media
+spec:
+  resources:
+    requests:
+      storage: 1Mi
+  accessModes:
+  - ReadWriteMany
+  storageClassName: nfs-media-sync
+
+---
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-sync-pv
+  namespace: media
+spec:
+  storageClassName: nfs-media-sync
+  capacity:
+    storage: 1Mi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: ${NAS_HOST}
+    path: /mnt/hdd-unreplicated/Media/Sync
+  # mountOptions:
+  # - nfsvers=3
+  # - tcp
+  # - intr
+  # - hard
+  # - noatime
+  # - nodiratime
+---

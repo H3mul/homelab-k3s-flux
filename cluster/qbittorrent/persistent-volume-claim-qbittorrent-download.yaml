@@ -6,7 +6,33 @@ metadata:
 spec:
   resources:
     requests:
-      storage: "4000Gi"
+      storage: 1Mi
   accessModes:
   - ReadWriteMany
-  storageClassName: ceph-filesystem
+  storageClassName: nfs-media-downloads
+
+---
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-downloads-pv
+  namespace: media
+spec:
+  storageClassName: nfs-media-downloads
+  capacity:
+    storage: 1Mi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: ${NAS_HOST}
+    path: /mnt/hdd-unreplicated/Media/Torrent
+  # mountOptions:
+  # - nfsvers=3
+  # - tcp
+  # - intr
+  # - hard
+  # - noatime
+  # - nodiratime
+---
