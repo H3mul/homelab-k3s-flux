@@ -11,11 +11,11 @@ spec:
     repository: b2-${name}-config-restic
 
     copyMethod: Snapshot
-    volumeSnapshotClassName: ceph-block
-    storageClassName: ceph-block
+    volumeSnapshotClassName: truenas-ssd-iscsi
+    storageClassName: truenas-ssd-iscsi
 
     pruneIntervalDays: 10
-    cacheCapacity: 3G
+    cacheCapacity: 5Gi
     retain:
       daily: 7
       weekly: 4
@@ -23,6 +23,6 @@ spec:
       within: 3d
 
     moverSecurityContext:
-      runAsUser: 911
-      runAsGroup: 911
-      fsGroup: 911
+      runAsUser: ${FILESHARE_USER_ID}
+      runAsGroup: ${FILESHARE_GROUP_ID}
+      fsGroup: ${FILESHARE_GROUP_ID}

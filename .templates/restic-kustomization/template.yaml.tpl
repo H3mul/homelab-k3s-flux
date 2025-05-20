@@ -8,7 +8,7 @@ spec:
   interval: 5m
   wait: true
   prune: true
-  path: ./cluster/${name}-volsync
+  path: ./cluster/${name}/volsync
   sourceRef:
     kind: GitRepository
     name: flux-system
