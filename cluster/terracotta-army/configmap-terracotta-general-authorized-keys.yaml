@@ -1,5 +1,5 @@
-# The operator's SSH public keys (phone and workstation). Replace the placeholder before the
-# broker is un-suspended: the sshd container refuses to start without at least one key.
+# Optional extra operator SSH keys (one that is not on the GitHub account). The keys of the
+# GitHub users in TG_OPERATOR_GITHUB_USERS are fetched automatically and need no entry here.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -7,4 +7,4 @@ metadata:
   namespace: terracotta-army
 data:
   authorized_keys: |
-    # ssh-ed25519 AAAA... operator-phone
+    # ssh-ed25519 AAAA... extra-key

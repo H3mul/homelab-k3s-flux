@@ -1,6 +1,9 @@
-# Default deny both ways for the workspace (ta-runtime-isolation 2.1, 2.2): SSH in from the LAN,
-# the broker API out, DNS, and an FQDN allowlist for the LLM API, GitHub and package sources.
-# Nothing reaches the broker's sshd (2222), the Kubernetes API, node metadata or other namespaces.
+# Ad hoc testing and tooling space (the operator's choice, 2026-11-25): egress is open to the public
+# internet, but nothing private is reachable. Still blocked: the LAN and cluster ranges (so no
+# Kubernetes API, node, other namespace, NAS or router), link-local and node metadata, and the
+# broker's sshd. Allowed in: SSH from the LAN. Allowed out: DNS, the broker API (8080 only), the
+# relay through its ingress, and the internet. See ta-threat-model R14 for what this gives up; the
+# strict FQDN allowlist it replaced is kept at the bottom to switch back.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -29,16 +32,30 @@ spec:
       toPorts:
         - ports: [{port: "8080", protocol: TCP}] # the sandbox API only, never 2222
     - toFQDNs:
-        - matchName: api.anthropic.com # the LLM API (R7: always allowed, and a data path)
-        - matchName: github.com
-        - matchName: api.github.com
-        - matchName: codeload.github.com
-        - matchName: objects.githubusercontent.com
-        - matchName: release-assets.githubusercontent.com
-        - matchName: registry.npmjs.org
-        - matchName: pypi.org
-        - matchName: files.pythonhosted.org
-        - matchName: nodejs.org
-        - matchName: happier.${CLUSTER_DOMAIN} # the relay, through its ingress
+        - matchName: happier.${CLUSTER_DOMAIN} # the relay sits on a LAN address behind its ingress
       toPorts:
         - ports: [{port: "443", protocol: TCP}]
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 127.0.0.0/8
+            - 224.0.0.0/4
+# Strict variant: replace the last rule above with
+#   - toFQDNs:
+#       - matchName: api.anthropic.com
+#       - matchName: github.com
+#       - matchName: api.github.com
+#       - matchName: codeload.github.com
+#       - matchName: objects.githubusercontent.com
+#       - matchName: release-assets.githubusercontent.com
+#       - matchName: registry.npmjs.org
+#       - matchName: pypi.org
+#       - matchName: files.pythonhosted.org
+#       - matchName: nodejs.org
+#     toPorts:
+#       - ports: [{port: "443", protocol: TCP}]

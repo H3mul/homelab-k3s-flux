@@ -6,7 +6,7 @@ metadata:
 spec:
   # Suspended until the first `v*` release of the terracotta-army repo has published the images:
   # set the tag and digest from the release notes, add the GitHub secret (see the runbook, step 3),
-  # put the operator's public keys in the authorized-keys ConfigMap, then flip this to false.
+  # then flip this to false. Operator SSH keys come from TG_OPERATOR_GITHUB_USERS below.
   suspend: true
   chart:
     spec:
@@ -47,6 +47,7 @@ spec:
               TG_READER_CLIENT_ID: Iv23lizxAZNTJWiJrCLD
               TG_READER_KEY: /etc/terracotta/secrets/reader.pem
               TG_WRITER_CLIENT_ID: Iv23limRCQY2lISA4WbN
+              TG_OPERATOR_GITHUB_USERS: H3mul # their GitHub SSH keys are the operator keys (`keys refresh`)
               TG_WRITER_SECRET: /etc/terracotta/secrets/writer-secret
               TG_AUDIT_FILE: /var/lib/terracotta/audit.log
               TG_LISTEN_PORT: "8080"
