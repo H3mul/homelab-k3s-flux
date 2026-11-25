@@ -1,0 +1,41 @@
+# Lives in the terracotta-army namespace so the credentials secret lands next to the app;
+# the grant in cluster/seaweedfs lets these reference the Seaweed cluster.
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Identity
+metadata:
+  name: terracotta-army
+  namespace: terracotta-army
+spec:
+  seaweedRef:
+    name: seaweedfs
+    namespace: seaweedfs
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Credentials
+metadata:
+  name: terracotta-army
+  namespace: terracotta-army
+spec:
+  seaweedRef:
+    name: seaweedfs
+    namespace: seaweedfs
+  identityRef:
+    name: terracotta-army
+  secretRef:
+    name: terracotta-army-s3-credentials
+    accessKeyField: AWS_ACCESS_KEY_ID
+    secretKeyField: AWS_SECRET_ACCESS_KEY
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: Bucket
+metadata:
+  name: terracotta-army
+  namespace: terracotta-army
+spec:
+  clusterRef:
+    name: seaweedfs
+    namespace: seaweedfs
+  reclaimPolicy: Retain
+  access:
+    - user: terracotta-army
+      actions: [Read, Write, List]

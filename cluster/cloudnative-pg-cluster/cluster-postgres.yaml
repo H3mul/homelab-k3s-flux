@@ -27,7 +27,11 @@ spec:
         login: true
         passwordSecret:
           name: typetype-postgres-credentials
-          
+
+      - name: terracotta
+        login: true
+        passwordSecret:
+          name: terracotta-army-postgres-credentials
     services:
       additional:
         - selectorType: "rw"
