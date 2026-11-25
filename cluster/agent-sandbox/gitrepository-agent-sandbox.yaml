@@ -1,0 +1,15 @@
+# The chart is installed from upstream's tagged source (./helm), not from a third-party mirror.
+# To upgrade: change the tag here and image.tag in the HelmRelease together.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: agent-sandbox
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: https://github.com/kubernetes-sigs/agent-sandbox
+  ref:
+    tag: v1.0.12
+  ignore: |
+    /*
+    !/helm
