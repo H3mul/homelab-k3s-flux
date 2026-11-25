@@ -7,7 +7,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 5m
-  url: https://github.com/H3mul/ta-policy
+  url: https://github.com/${TA_ADMIN}/ta-policy
   ref:
     branch: main
   ignore: |
