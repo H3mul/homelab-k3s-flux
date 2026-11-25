@@ -4,7 +4,7 @@ metadata:
   name: workspace-ssh
   namespace: terracotta-army
   annotations:
-    external-dns.alpha.kubernetes.io/hostname: workspace.${CLUSTER_DOMAIN}
+    external-dns.alpha.kubernetes.io/hostname: ta-workspace.${CLUSTER_DOMAIN}
 spec:
   type: LoadBalancer
   selector:
