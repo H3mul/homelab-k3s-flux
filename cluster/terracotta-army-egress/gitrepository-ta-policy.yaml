@@ -1,0 +1,15 @@
+# The reviewed policy repo; only its rendered egress policy is applied. main is protected, so what
+# Flux sees was merged by the operator after the egress-approval gate.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ta-policy
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: https://github.com/H3mul/ta-policy
+  ref:
+    branch: main
+  ignore: |
+    /*
+    !/generated

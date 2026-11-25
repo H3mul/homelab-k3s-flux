@@ -12,6 +12,7 @@ spec:
   timeout: 5m
   dependsOn:
     - name: agent-sandbox
+    - name: terracotta-army-egress
     - name: terracotta-army
   sourceRef:
     kind: GitRepository

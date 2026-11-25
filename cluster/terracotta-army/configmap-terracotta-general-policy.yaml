@@ -9,12 +9,14 @@ data:
   policy.yaml: |
     read:
       standing:
-        allow: ["h3mul/terracotta-army"]
+        allow: ["h3mul/terracotta-army", "h3mul/ta-policy"] # ta-policy: so the agent can propose egress
       adhoc:
         allow: ["h3mul/*"]
         max_ttl: 4h
     write:
-      allow: ["h3mul/terracotta-army"]
+      # ta-policy is writable only because its main is protected and merging needs the operator to
+      # approve the egress-approval environment, which the agent token cannot do.
+      allow: ["h3mul/terracotta-army", "h3mul/ta-policy"]
       max_ttl: 2h
       default_ttl: 30m
     limits:

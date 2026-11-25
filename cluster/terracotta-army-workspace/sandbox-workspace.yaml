@@ -42,6 +42,7 @@ spec:
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
+            - {name: WS_POLICY_REPO, value: H3mul/ta-policy} # where `ws egress request` opens its PRs
             - {name: WS_GITHUB_USERS, value: H3mul} # their GitHub SSH keys may log in (`ws keys refresh`)
           ports:
             - {name: ssh, containerPort: 2222}
