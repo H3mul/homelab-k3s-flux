@@ -1,0 +1,16 @@
+# Outside the chart so the chart's one service keeps the release name the workspace calls.
+apiVersion: v1
+kind: Service
+metadata:
+  name: terracotta-general-ssh
+  namespace: terracotta-army
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: tg.${CLUSTER_DOMAIN}
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/controller: terracotta-general
+    app.kubernetes.io/instance: terracotta-general
+    app.kubernetes.io/name: terracotta-general
+  ports:
+    - {name: ssh, port: 2222, targetPort: 2222, protocol: TCP}

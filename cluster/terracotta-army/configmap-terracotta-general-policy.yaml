@@ -1,0 +1,22 @@
+# Only a proposal: the broker enforces nothing until the operator runs
+# `policy show` and `policy approve <hash>` over SSH. Patterns are owner/repo globs.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: terracotta-general-policy
+  namespace: terracotta-army
+data:
+  policy.yaml: |
+    read:
+      standing:
+        allow: ["h3mul/terracotta-army"]
+      adhoc:
+        allow: ["h3mul/*"]
+        max_ttl: 4h
+    write:
+      allow: ["h3mul/terracotta-army"]
+      max_ttl: 2h
+      default_ttl: 30m
+    limits:
+      grants_per_day: 20
+      mints_per_day: 60

@@ -1,0 +1,10 @@
+# The operator's SSH public keys (phone and workstation). Replace the placeholder before the
+# broker is un-suspended: the sshd container refuses to start without at least one key.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: terracotta-general-authorized-keys
+  namespace: terracotta-army
+data:
+  authorized_keys: |
+    # ssh-ed25519 AAAA... operator-phone

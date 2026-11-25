@@ -1,0 +1,38 @@
+# The sandbox API (8080) is reachable only from the workspace pod; the operator sshd (2222) from
+# the LAN. The broker may reach DNS, the Kubernetes API (TokenReview) and GitHub over HTTPS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: terracotta-general
+  namespace: terracotta-army
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: terracotta-general
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: workspace
+      ports:
+        - {port: 8080, protocol: TCP}
+    - from:
+        - ipBlock: {cidr: "${ROUTER_NET}"}
+      ports:
+        - {port: 2222, protocol: TCP}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    - to: # TokenReview: the API server answers on the control-plane nodes
+        - ipBlock: {cidr: "${ROUTER_NET}"}
+      ports:
+        - {port: 6443, protocol: TCP}
+    - to:
+        - ipBlock: {cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]}
+      ports:
+        - {port: 443, protocol: TCP}

@@ -1,0 +1,127 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: terracotta-general
+  namespace: terracotta-army
+spec:
+  # Suspended until the first `v*` release of the terracotta-army repo has published the images:
+  # set the tag and digest from the release notes, add the GitHub secret (see the runbook, step 3),
+  # put the operator's public keys in the authorized-keys ConfigMap, then flip this to false.
+  suspend: true
+  chart:
+    spec:
+      chart: app-template
+      version: 5.0.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  timeout: 5m
+  releaseName: terracotta-general
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: true # TokenReview uses the broker's own token
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+
+    controllers:
+      terracotta-general:
+        strategy: Recreate # state and host keys on one RWO volume
+        serviceAccount:
+          name: terracotta-general
+        containers:
+          broker:
+            image: &image
+              repository: ghcr.io/h3mul/terracotta-general
+              tag: v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+            env:
+              TZ: ${TIMEZONE}
+              TG_POLICY: /etc/terracotta/policy.yaml
+              TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
+              TG_READER_CLIENT_ID: Iv23lizxAZNTJWiJrCLD
+              TG_READER_KEY: /etc/terracotta/secrets/reader.pem
+              TG_WRITER_CLIENT_ID: Iv23limRCQY2lISA4WbN
+              TG_WRITER_SECRET: /etc/terracotta/secrets/writer-secret
+              TG_AUDIT_FILE: /var/lib/terracotta/audit.log
+              TG_LISTEN_PORT: "8080"
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /healthz, port: 8080}
+              readiness: *probe
+            securityContext: &hardened
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: [ALL]}
+          sshd:
+            image: *image
+            command: [tg-sshd]
+            env:
+              TG_AUDIT_FILE: /var/lib/terracotta/audit.log
+            probes:
+              liveness: &ssh-probe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: {port: 2222}
+              readiness: *ssh-probe
+            securityContext: *hardened
+
+    service:
+      main: # one service only, so it is named after the release: http://terracotta-general:8080
+        controller: terracotta-general
+        ports:
+          http: {port: 8080}
+
+    persistence:
+      data:
+        enabled: true
+        type: persistentVolumeClaim
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: truenas-ssd-iscsi
+        advancedMounts:
+          terracotta-general:
+            broker:
+              - {path: /var/lib/terracotta, subPath: state}
+            sshd:
+              - {path: /var/lib/terracotta, subPath: state}
+              - {path: /var/lib/terracotta-ssh, subPath: ssh-host-keys}
+      admin-socket:
+        type: emptyDir
+        globalMounts:
+          - path: /run/terracotta
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      policy:
+        type: configMap
+        name: terracotta-general-policy
+        advancedMounts:
+          terracotta-general:
+            broker:
+              - {path: /etc/terracotta/policy.yaml, subPath: policy.yaml, readOnly: true}
+      authorized-keys:
+        type: configMap
+        name: terracotta-general-authorized-keys
+        advancedMounts:
+          terracotta-general:
+            sshd:
+              - {path: /etc/terracotta/authorized_keys, subPath: authorized_keys, readOnly: true}
+      github:
+        type: secret
+        name: terracotta-general-github # reader.pem and writer-secret
+        defaultMode: 288 # 0440: the pod's fsGroup can read, nobody else
+        advancedMounts:
+          terracotta-general:
+            broker:
+              - {path: /etc/terracotta/secrets, readOnly: true}
