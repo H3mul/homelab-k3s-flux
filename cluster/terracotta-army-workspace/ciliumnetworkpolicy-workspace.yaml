@@ -1,0 +1,44 @@
+# Default deny both ways for the workspace (ta-runtime-isolation 2.1, 2.2): SSH in from the LAN,
+# the broker API out, DNS, and an FQDN allowlist for the LLM API, GitHub and package sources.
+# Nothing reaches the broker's sshd (2222), the Kubernetes API, node metadata or other namespaces.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: workspace
+  namespace: terracotta-army
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: workspace
+  ingress:
+    - fromCIDR: ["${ROUTER_NET}"]
+      toPorts:
+        - ports: [{port: "2222", protocol: TCP}]
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s:k8s-app": kube-dns
+      toPorts:
+        - ports: [{port: "53", protocol: ANY}]
+          rules:
+            dns: [{matchPattern: "*"}]
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: terracotta-general
+      toPorts:
+        - ports: [{port: "8080", protocol: TCP}] # the sandbox API only, never 2222
+    - toFQDNs:
+        - matchName: api.anthropic.com # the LLM API (R7: always allowed, and a data path)
+        - matchName: github.com
+        - matchName: api.github.com
+        - matchName: codeload.github.com
+        - matchName: objects.githubusercontent.com
+        - matchName: release-assets.githubusercontent.com
+        - matchName: registry.npmjs.org
+        - matchName: pypi.org
+        - matchName: files.pythonhosted.org
+        - matchName: nodejs.org
+        - matchName: happier.${CLUSTER_DOMAIN} # the relay, through its ingress
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]
