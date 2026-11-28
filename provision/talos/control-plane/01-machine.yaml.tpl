@@ -36,6 +36,8 @@ machine:
   sysctls:
     fs.inotify.max_user_watches: "1048576"
     fs.inotify.max_user_instances: "8192"
+    # gVisor needs unprivileged user namespaces; this overrides the Talos (KSPP) default
+    user.max_user_namespaces: "11255"
   time:
     disabled: false
   logging:
