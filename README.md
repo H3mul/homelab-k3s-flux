@@ -7,42 +7,40 @@ https://geek-cookbook.funkypenguin.co.nz/kubernetes/
 ## Install local administration tools
 
 ```
-yay -S kubectl kubeseal flux-bin talosctl talhelper sops go-task
+yay -S kubectl kubeseal flux-bin talosctl topf sops go-task
 ```
 
 ## 1. Install Talos
 https://www.talos.dev/v1.3/introduction/getting-started/
 
+The cluster is defined with [TOPF](https://github.com/postfinance/topf) in `provision/talos`:
+`topf.yaml` (nodes, versions), patch files in `all/`, `control-plane/` and `node/<host>/`, `schematic.yaml.tpl`
+(system extensions), and `secrets.yaml` (the Talos secrets bundle, SOPS-encrypted with the PGP key).
+Patches that differ between Talos versions are templates branching on the version; drop the old branches once every node runs 1.14.
+
 Requires nodes to be booted to Talos maintenance mode - PXE is the easiest way
 
 ```bash
+# Config, etcd bootstrap and the CNI (Cilium) in one go; fresh nodes only. See the script for what it runs.
+./provision/bootstrap.sh --from-scratch
+
 cd provision/talos
-
-# Generate talosctl config from talhelper files
-talhelper genconfig
-
-# merge talosconfig into local
-talosctl config merge ./clusterconfig/talosconfig
-
-export NODES=<node ips>
-
-# Install Talos on the node(s) awaiting in maitenance mode
-talosctl apply-config --insecure --nodes $NODES --file ./clusterconfig/<node file>.yaml
-
-# Fetch kubeconfig
-talosctl --nodes $NODES kubeconfig
+topf talosconfig > talosconfig && talosctl config merge ./talosconfig && rm talosconfig
 ```
 
-more here:
-https://github.com/budimanjojo/home-cluster/blob/main/talos/README.md
+Look at what would be generated or changed at any time, nothing is written to the nodes:
 
+```bash
+topf render -o /tmp/render      # per-node machine configs, plain files
+topf apply --dry-run            # diff against the live nodes; exit code 2 when there is one
 ```
-kubectl kustomize --enable-helm ./provision/kustomizations | kubectl apply -f -
-```
+
+Cilium is provisioned from `provision/kustomizations/cni`, the same kustomization whose `values.yaml` the Flux
+HelmRelease (`cluster/cilium`) reads, so the two stay in step.
 
 Additionally, each node needs to be
 
-- Added to the endpoint dns (see Kubernetes endpoint in talconfig.yaml)
+- Added to the endpoint dns (see `clusterEndpoint` in `provision/talos/topf.yaml`)
 - Added to the router as a BGP neighbor peer group: https://cloud.redhat.com/blog/metallb-in-bgp-mode
 
 ### Upgrading Talos and Kubernetes
@@ -58,17 +56,18 @@ Additionally, each node needs to be
 
 If your version is too old for a direct upgrade, progressively jump major talos versions with corresponding kubernetes versions until latest. Wait for all services to be healthy before proceeding.
 
-Update desired talos and kubernetes versions in `provision/talos/talconfig.yaml`
+Update the desired talos and kubernetes versions in `provision/talos/topf.yaml`. A new Talos version or extension
+changes the schematic: register it with the image factory once (`topf schematic-ids --submit-to-factory`; this sends
+the schematic, extension names and kernel args, to factory.talos.dev).
 
-Upgrade Talos:
+Upgrade Talos, one node at a time (control-plane nodes are always sequential):
 
 ```
 cd provision/talos
-talhelper genconfig
-
-# Run commands printed by talhelper, probably 1 host at a time, eg:
-talhelper gencommand apply -n 10.1.1.8 | sh
-talhelper gencommand upgrade -n 10.1.1.8 | sh
+topf upgrade --dry-run                          # which nodes would change
+topf apply --dry-run                            # config diff first
+topf apply --nodes-filter '^mimir$'             # confirms each diff
+topf upgrade --nodes-filter '^mimir$'           # drains, upgrades, reboots, uncordons; add --stage to reboot yourself
 ```
 
 ## 2. Bootstrap flux:
@@ -168,17 +167,11 @@ To manually refresh the talos cert (and kube cert), run:
 ```bash
 cd provision/talos
 
-# Regenerate the talosctl config with new certs from the existing secret committed in SOPS (this will require SOPS decryption access)
-talhelper genconfig
+# New talosctl client config from the secrets committed in SOPS (needs SOPS decryption access)
+topf talosconfig > talosconfig && talosctl config merge ./talosconfig && rm talosconfig
 
-# Apply config (likely without reboot)
-talhelper gencommand apply | sh
-
-# Merge new config with local host talosctl config
-talosctl config merge ./clusterconfig/talosconfig
-
-# Pull new kube config with the new certs to local for kubectl (only needs one master node to pull from)
-talosctl kubeconfig --nodes 10.1.1.3
+# Pull a kube config with fresh certs (topf mints a 12h admin kubeconfig on demand; nothing long-lived to expire)
+topf kubeconfig > kubeconfig && export KUBECONFIG=$PWD/kubeconfig   # git-ignored below; or merge it yourself
 
 # Verify new expiration date
 talosctl config info
