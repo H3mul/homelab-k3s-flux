@@ -33,7 +33,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/h3mul/notion-exporter
-              tag: 0.9.1@sha256:0602473790a10a0f1cace3f4040b38c0ff32a19552abf498eba19ea4da284bb6              
+              tag: 0.9.1@sha256:fb6db2d99311ea277cfcc0b6b84cd71494ece748acef942fb9be1adecaaa3276              
               pullPolicy: IfNotPresent
             env:
               TZ: ${TIMEZONE}
