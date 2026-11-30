@@ -3,9 +3,11 @@
 # secrets.yaml is the SOPS-encrypted Talos secrets bundle (same file talhelper called talsecret.sops.yaml).
 clusterName: homelab
 clusterEndpoint: https://homelab.hemul.net:6443
-talosVersion: 1.14.6
-kubernetesVersion: 1.34.1
+talosVersion: 1.14.7
+kubernetesVersion: 1.36.7
 schematicId: "@schematic.yaml.tpl"
+data:
+  gvisor: true   # gVisor extension + user namespaces sysctl; a topf-hop.yaml copy sets false for the 1.13 hop
 
 # Install disks differ per node; all/00-install.yaml.tpl turns them into the right form for the Talos version.
 nodes:
