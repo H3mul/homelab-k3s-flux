@@ -9,4 +9,6 @@ customization:
     officialExtensions:
       - siderolabs/intel-ucode
       - siderolabs/iscsi-tools
+{{- if .Data.gvisor }}
       - siderolabs/gvisor   # runtime class gvisor (runsc) for the terracotta-army workspace
+{{- end }}

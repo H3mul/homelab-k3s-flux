@@ -21,7 +21,10 @@ machine:
 {{- if $bus }}
       busPath: {{ $bus }}
 {{- end }}
+{{- /* With a 1.14 cluster contract the generated base sets grubUseUKICmdline, which excludes extraKernelArgs (the 1.14 installer refuses both); the 1.14 schematic carries the args instead. */}}
+{{- if not (semverCompare ">= 1.14.0-0" .TalosVersion) }}
     extraKernelArgs:
       - intel_iommu=igfx_off
       - talos.logging.kernel=tcp://vector.hemul.net:5170
+{{- end }}
 {{- end }}

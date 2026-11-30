@@ -42,6 +42,12 @@ cluster:
   scheduler:
     extraArgs:
       bind-address: 0.0.0.0
+{{- if semverCompare ">= 1.14.0-0" .TalosVersion }}
+  # the 1.14 base config no longer carries the endpoint SAN, a node still on 1.13 needs it until it upgrades
+  apiServer:
+    certSANs:
+      - homelab.hemul.net
+{{- end }}
 {{- end }}
 ---
 machine:
