@@ -1,0 +1,21 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: typetype
+  namespace: cloudnative-pg
+spec:
+  name: typetype
+  owner: typetype
+  cluster:
+    name: postgres-cluster
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: typetype-downloader
+  namespace: cloudnative-pg
+spec:
+  name: typetype_downloader
+  owner: typetype
+  cluster:
+    name: postgres-cluster

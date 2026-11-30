@@ -1,0 +1,42 @@
+# Lives in the typetype namespace so the credentials secret lands next to the app;
+# the grant in cluster/seaweedfs lets these reference the Seaweed cluster.
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Identity
+metadata:
+  name: typetype
+  namespace: typetype
+spec:
+  seaweedRef:
+    name: seaweedfs
+    namespace: seaweedfs
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Credentials
+metadata:
+  name: typetype
+  namespace: typetype
+spec:
+  seaweedRef:
+    name: seaweedfs
+    namespace: seaweedfs
+  identityRef:
+    name: typetype
+  secretRef:
+    name: typetype-s3-credentials
+    # the keys the TypeType operator expects
+    accessKeyField: accesskey
+    secretKeyField: secretkey
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: Bucket
+metadata:
+  name: typetype-downloads
+  namespace: typetype
+spec:
+  clusterRef:
+    name: seaweedfs
+    namespace: seaweedfs
+  reclaimPolicy: Retain
+  access:
+    - user: typetype
+      actions: [Read, Write, List]

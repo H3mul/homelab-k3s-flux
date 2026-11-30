@@ -1,0 +1,200 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: typetype
+  namespace: typetype
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.0.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  timeout: 5m
+  # releaseName sets the service names (typetype-server, typetype-token, ...)
+  # to the ones the web image's nginx expects by default
+  releaseName: typetype
+  values:
+    defaultPodOptions:
+      # compose mounts typetype_secrets read-only into server and token
+      securityContext:
+        fsGroup: 1000
+    controllers:
+      typetype:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/typetype-video/typetype
+              tag: latest # ponytail: pin tag+digest (renovate) once a release is chosen
+            env:
+              TYPETYPE_SERVER_HOST: typetype-server
+              TYPETYPE_SERVER_PORT: "8080"
+              TYPETYPE_TOKEN_HOST: typetype-token
+              TYPETYPE_TOKEN_PORT: "8081"
+              TYPETYPE_DOWNLOADER_HOST: typetype-downloader
+              TYPETYPE_DOWNLOADER_PORT: "18093"
+      server:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/typetype-video/typetype-server
+              tag: latest
+            env:
+              ALLOWED_ORIGINS: https://typetype.${CLUSTER_DOMAIN}
+              AUTH_SESSION_TTL_DAYS: "30"
+              AUTH_ALLOW_INSECURE_COOKIES: "false"
+              DATABASE_URL: jdbc:postgresql://postgres-cluster-rw.cloudnative-pg.svc.cluster.local:5432/typetype
+              DATABASE_USER:
+                valueFrom: {secretKeyRef: {name: typetype-postgres-credentials, key: username}}
+              DATABASE_PASSWORD:
+                valueFrom: {secretKeyRef: {name: typetype-postgres-credentials, key: password}}
+              DRAGONFLY_URL: redis://typetype-dragonfly:6379
+              GITHUB_REPO: TypeType-Video/TypeType
+              GITHUB_ISSUE_TEMPLATE: bug_report_backend.md
+              DOWNLOADER_SERVICE_URL: http://typetype-downloader:18093
+              SUBTITLE_SERVICE_URL: http://typetype-token:8081
+              YOUTUBE_REMOTE_LOGIN_ENABLED: "false"
+              YOUTUBE_REMOTE_LOGIN_SERVICE_URL: http://typetype-token:8081
+              YOUTUBE_REMOTE_LOGIN_CALLBACK_BASE_URL: http://typetype-server:8080
+              YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE: /run/typetype-secrets/youtube_remote_login_internal_token
+              YOUTUBE_SESSION_ENCRYPTION_KEY_FILE: /run/typetype-secrets/youtube_session_encryption_key
+            probes:
+              liveness: &serverprobe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 8080}
+              readiness: *serverprobe
+      downloader:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/typetype-video/typetype-downloader
+              tag: latest
+            env:
+              HTTP_PORT: "18093"
+              PUBLIC_BASE_URL: /api/downloader
+              TYPETYPE_API_BASE: http://typetype-server:8080
+              DB_URL: jdbc:postgresql://postgres-cluster-rw.cloudnative-pg.svc.cluster.local:5432/typetype_downloader
+              DB_USER:
+                valueFrom: {secretKeyRef: {name: typetype-postgres-credentials, key: username}}
+              DB_PASSWORD:
+                valueFrom: {secretKeyRef: {name: typetype-postgres-credentials, key: password}}
+              REDIS_HOST: typetype-dragonfly
+              REDIS_PORT: "6379"
+              REDIS_QUEUE_KEY: downloader:queue
+              MAX_CONCURRENT_WORKERS: "2"
+              MAX_QUEUE_SIZE: "100"
+              JOB_TTL_SECONDS: "600"
+              DOWNLOAD_WORKERS: "8"
+              DOWNLOAD_CHUNK_SIZE: "10485760"
+              DOWNLOAD_RANGE_MODE: query
+              MUXER: avformat
+              STORAGE_BACKEND: s3
+              # seaweedfs S3 gateway via its ingress; the browser fetches presigned URLs from it too
+              S3_ENDPOINT: https://s3.${CLUSTER_DOMAIN}
+              S3_PUBLIC_ENDPOINT: https://s3.${CLUSTER_DOMAIN}
+              S3_REGION: us-east-1 # seaweedfs ignores it; compose used "garage"
+              S3_BUCKET: typetype-downloads
+              S3_ARTIFACT_TTL_SECONDS: "7200"
+              S3_ACCESS_KEY:
+                valueFrom: {secretKeyRef: {name: typetype-s3-credentials, key: accesskey}}
+              S3_SECRET_KEY:
+                valueFrom: {secretKeyRef: {name: typetype-s3-credentials, key: secretkey}}
+      token:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/typetype-video/typetype-token
+              tag: latest
+            env:
+              NODE_ENV: production
+              YOUTUBE_REMOTE_LOGIN_ENABLED: "false"
+              YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE: /run/typetype-secrets/youtube_remote_login_internal_token
+              YOUTUBE_REMOTE_LOGIN_CALLBACK_ORIGIN: http://typetype-server:8080
+              YOUTUBE_REMOTE_LOGIN_MAX_SESSIONS: "2"
+              YOUTUBE_REMOTE_LOGIN_FRAME_FPS: "10"
+              YOUTUBE_REMOTE_LOGIN_MAX_FRAME_BYTES: "524288"
+            probes:
+              liveness: &tokenprobe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 8081}
+              readiness: *tokenprobe
+      dragonfly:
+        containers:
+          app:
+            image:
+              repository: docker.dragonflydb.io/dragonflydb/dragonfly
+              tag: v2.0.2
+            args:
+              - dragonfly
+              - --logtostderr
+              - --cache_mode=true
+              - --maxmemory=1gb
+              - --proactor_threads=2
+              - --noversion_check
+
+    service:
+      main:
+        controller: typetype
+        ports:
+          http:
+            port: 80
+      server:
+        controller: server
+        ports:
+          http:
+            port: 8080
+      downloader:
+        controller: downloader
+        ports:
+          http:
+            port: 18093
+      token:
+        controller: token
+        ports:
+          http:
+            port: 8081
+      dragonfly:
+        controller: dragonfly
+        ports:
+          redis:
+            port: 6379
+
+    ingress:
+      app:
+        enabled: true
+        className: nginx
+        hosts:
+          - host: &host typetype.${CLUSTER_DOMAIN}
+            paths:
+              - path: /
+                pathType: Prefix
+                service:
+                  identifier: main
+                  port: http
+        tls:
+          - secretName: letsencrypt-wildcard-cert-prod
+            hosts:
+              - *host
+
+    persistence:
+      secrets:
+        enabled: true
+        type: secret
+        name: typetype-secrets
+        defaultMode: 0440
+        advancedMounts:
+          server:
+            app:
+              - path: /run/typetype-secrets
+                readOnly: true
+          token:
+            app:
+              - path: /run/typetype-secrets
+                readOnly: true

@@ -23,6 +23,10 @@ spec:
         login: true
         passwordSecret:
           name: mattermost-postgres-credentials
+      - name: typetype
+        login: true
+        passwordSecret:
+          name: typetype-postgres-credentials
           
     services:
       additional:

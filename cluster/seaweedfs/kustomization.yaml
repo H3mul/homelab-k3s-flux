@@ -4,6 +4,7 @@ namespace: seaweedfs
 resources:
   - seaweed-seaweedfs.yaml
   - resource-reference-grant-mattermost.yaml
+  - resource-reference-grant-typetype.yaml
   - kustomization-seaweedfs-restic.yaml
   - replication-source-seaweedfs-master.yaml
   - replication-source-seaweedfs-filer.yaml
