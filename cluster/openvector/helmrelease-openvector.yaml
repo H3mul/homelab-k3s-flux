@@ -23,7 +23,7 @@ spec:
             image:
               repository: ghcr.io/h3mul/openvector
               # Pin a digest once the first image is published (Renovate maintains it after that)
-              tag: v0.1.8@sha256:1dbe45117f3bb0ed83ad8ca5df50897f8d552e38fe092e2ca3b5464388b981e6
+              tag: v0.1.8@sha256:7ff64e56366caa534082606bda9d4c205577cabf3bd5d19d406da9c5edb31fd6
             probes:
               liveness: &probe
                 enabled: true
