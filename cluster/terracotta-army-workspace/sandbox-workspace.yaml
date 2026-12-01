@@ -1,6 +1,6 @@
 # The agent workspace: one long-lived Sandbox, SSH-reachable, secretless except for the LLM
-# credential. It needs the runtime class from ta-runtime-isolation 1.1 (set below), so its
-# Flux Kustomization lives in disabled/kustomizations until that class exists.
+# credential. It needs the gvisor runtime class (set below) and the released workspace image, so its
+# Flux Kustomization lives in disabled/kustomizations until the image exists.
 apiVersion: agents.x-k8s.io/v1beta1
 kind: Sandbox
 metadata:
@@ -25,7 +25,7 @@ spec:
       labels:
         app.kubernetes.io/name: workspace # selected by the NetworkPolicies and the ssh Service
     spec:
-      runtimeClassName: gvisor # TODO: the class chosen in ta-runtime-isolation 1.1
+      runtimeClassName: gvisor # registered by the Talos gVisor extension (cluster/agent-sandbox)
       serviceAccountName: workspace
       automountServiceAccountToken: false
       enableServiceLinks: false

@@ -1,7 +1,7 @@
-# The handler is registered by the siderolabs/gvisor Talos extension (provision/talos/talconfig.yaml).
+# The handler is registered by the siderolabs/gvisor Talos extension (TOPF `data.gvisor`, provision/talos/topf.yaml).
 # The class is harmless until a pod uses it; a pod using it only starts on nodes running the image
 # that includes the extension, which is why the workspace Kustomization stays in disabled/ until
-# every node has been upgraded.
+# the workspace image has been released (all nodes already run the extension).
 apiVersion: node.k8s.io/v1
 kind: RuntimeClass
 metadata:

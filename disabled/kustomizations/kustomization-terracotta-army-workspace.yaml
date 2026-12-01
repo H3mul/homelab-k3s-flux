@@ -1,5 +1,5 @@
-# Move to bootstrap/kustomizations once the runtime class exists (ta-runtime-isolation 1.1) and
-# the workspace image has been released.
+# Move to bootstrap/kustomizations once the workspace image has been released and its digest is set in
+# sandbox-workspace.yaml (the gvisor runtime class is already on every node).
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
