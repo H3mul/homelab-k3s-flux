@@ -60,6 +60,13 @@
             "matchManagers": ["docker-compose", "helm-values", "kubernetes", "dockerfile"],
             "matchPackageNames": ["mattermost/mattermost-team-edition"],
             "enabled": false
+        },
+        {
+            // terracotta-army publishes both images under one release tag. Bump them together, and
+            // never automerge: the broker holds the GitHub App keys and the workspace is the agent sandbox.
+            "matchPackageNames": ["ghcr.io/h3mul/terracotta-general", "ghcr.io/h3mul/terracotta-workspace"],
+            "groupName": "terracotta-army images",
+            "automerge": false
         }
     ]
 }
