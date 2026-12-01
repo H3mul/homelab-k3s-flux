@@ -61,7 +61,7 @@ spec:
                 - tcp-tls:dns10.quad9.net
             conditional:
               mapping:
-                # ${DOMAIN}: tcp+udp:${K8S_GATEWAY_IP}
+                # $${CLUSTER_DOMAIN}: tcp+udp:${K8S_GATEWAY_IP}
                 # milkyway: tcp+udp:${OPNSENSE_ROUTER}
             clientLookup:
               upstream: tcp+udp:${OPNSENSE_ROUTER}
