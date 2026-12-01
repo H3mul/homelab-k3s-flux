@@ -36,6 +36,8 @@ spec:
               TYPETYPE_TOKEN_PORT: "8081"
               TYPETYPE_DOWNLOADER_HOST: typetype-downloader.typetype.svc.cluster.local
               TYPETYPE_DOWNLOADER_PORT: "18093"
+              TYPETYPE_LIVE_HOST: typetype-live.typetype.svc.cluster.local
+              TYPETYPE_LIVE_PORT: "8080"
       server:
         containers:
           app:
@@ -61,6 +63,9 @@ spec:
               YOUTUBE_REMOTE_LOGIN_CALLBACK_BASE_URL: http://typetype-server:8080
               YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN_FILE: /run/typetype-secrets/youtube_remote_login_internal_token
               YOUTUBE_SESSION_ENCRYPTION_KEY_FILE: /run/typetype-secrets/youtube_session_encryption_key
+              TWITCH_SERVICE_URL: http://typetype-live:8080
+              TWITCH_SERVICE_SECRET_FILE: /run/typetype-secrets/twitch_service_secret
+              TWITCH_TOKEN_ENCRYPTION_KEY_FILE: /run/typetype-secrets/twitch_token_encryption_key
             probes:
               liveness: &serverprobe
                 enabled: true
@@ -125,6 +130,26 @@ spec:
                 spec:
                   httpGet: {path: /health, port: 8081}
               readiness: *tokenprobe
+      live:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/typetype-video/typetype-live
+              tag: latest
+            env:
+              LIVE_SECRET_FILE: /run/typetype-secrets/twitch_service_secret
+              LIVE_SIGNING_KEY_FILE: /run/typetype-secrets/twitch_signing_key
+              LIVE_PUBLIC_BASE: /live
+              LIVE_SEGMENT_CACHE: 48MiB
+              LIVE_LOG_LEVEL: info
+              GOMEMLIMIT: 100MiB
+            resources:
+              limits:
+                memory: 128Mi
+            securityContext:
+              readOnlyRootFilesystem: true
+              allowPrivilegeEscalation: false
+              capabilities: {drop: [ALL]}
       dragonfly:
         containers:
           app:
@@ -160,6 +185,11 @@ spec:
         ports:
           http:
             port: 8081
+      live:
+        controller: live
+        ports:
+          http:
+            port: 8080
       dragonfly:
         controller: dragonfly
         ports:
@@ -195,6 +225,10 @@ spec:
               - path: /run/typetype-secrets
                 readOnly: true
           token:
+            app:
+              - path: /run/typetype-secrets
+                readOnly: true
+          live:
             app:
               - path: /run/typetype-secrets
                 readOnly: true
