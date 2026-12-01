@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/h3mul/gyroidvault
-              tag: v2.5.0@sha256:c1395dec2b4e9ec68f30127ef2d3ace3d798f90827c542ad820f72757f6ec1ff
+              tag: v2.5.0@sha256:e665a5229ca56d650603ce67f308eeda60e5374d6763318b71451b09be1dc5c4
             env:
               NODE_ENV: production
               PORT: "3000"
