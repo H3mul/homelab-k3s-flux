@@ -1,0 +1,12 @@
+apiVersion: seaweed.seaweedfs.com/v1
+kind: ResourceReferenceGrant
+metadata:
+  name: allow-typetype
+  namespace: seaweedfs
+spec:
+  from:
+    - {group: seaweed.seaweedfs.com, kind: Bucket, namespace: typetype}
+    - {group: seaweed.seaweedfs.com, kind: S3Identity, namespace: typetype}
+    - {group: seaweed.seaweedfs.com, kind: S3Credentials, namespace: typetype}
+  to:
+    - {group: seaweed.seaweedfs.com, kind: Seaweed}
