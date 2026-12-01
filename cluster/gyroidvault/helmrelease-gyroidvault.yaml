@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/h3mul/gyroidvault
-              tag: v2.5.0@sha256:4512cb55e73231eb77bdfd9224e81514b6995fba49aff1f88409a16902fe327e
+              tag: v2.5.0@sha256:c1395dec2b4e9ec68f30127ef2d3ace3d798f90827c542ad820f72757f6ec1ff
             env:
               NODE_ENV: production
               PORT: "3000"
@@ -63,10 +63,6 @@ spec:
       app:
         enabled: true
         className: nginx
-        annotations:
-          nginx.ingress.kubernetes.io/configuration-snippet: |
-            proxy_hide_header Content-Security-Policy;
-            add_header Content-Security-Policy "default-src 'self'; connect-src 'self' https://github.com http: ws: blob: data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" always;
         hosts:
           - host: &host gyroidvault.${CLUSTER_DOMAIN}
             paths:
