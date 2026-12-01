@@ -28,7 +28,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype
-              tag: latest # ponytail: pin tag+digest (renovate) once a release is chosen
+              tag: latest@sha256:abed975273c35d3a3f9fce7765f25b6833d3f50e5c2f8866cfca482e7d127fe4 # ponytail: pin tag+digest (renovate) once a release is chosen
             env:
               TYPETYPE_SERVER_HOST: typetype-server.typetype.svc.cluster.local
               TYPETYPE_SERVER_PORT: "8080"
@@ -43,7 +43,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-server
-              tag: latest
+              tag: latest@sha256:1dff1d11222caf1ad74d53afac9715a0ff328ae0ed22ec1a75b94dd2911280c2
             env:
               ALLOWED_ORIGINS: https://typetype.${CLUSTER_DOMAIN}
               AUTH_SESSION_TTL_DAYS: "30"
@@ -78,7 +78,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-downloader
-              tag: latest
+              tag: latest@sha256:c4261cdac67d5ea92401dc4e58c99fc510d63620d01b98da98b6b509855ab9d8
             env:
               HTTP_PORT: "18093"
               PUBLIC_BASE_URL: /api/downloader
@@ -114,7 +114,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-token
-              tag: latest
+              tag: latest@sha256:94f10347dfb6abe29b3a8c8dcd3b8d32d870fd5506c7e3a30880b0b1e9bc5c76
             env:
               NODE_ENV: production
               YOUTUBE_REMOTE_LOGIN_ENABLED: "false"
@@ -135,7 +135,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-live
-              tag: latest
+              tag: latest@sha256:a919f74f07b002c6343cdbe581cede4627c787cb398c4103f5d3aeb4647b0ed0
             env:
               LIVE_SECRET_FILE: /run/typetype-secrets/twitch_service_secret
               LIVE_SIGNING_KEY_FILE: /run/typetype-secrets/twitch_signing_key
@@ -155,7 +155,7 @@ spec:
           app:
             image:
               repository: docker.dragonflydb.io/dragonflydb/dragonfly
-              tag: v2.0.2
+              tag: v2.0.2@sha256:061f00b201b58e12f974e4e96c761a881ee1c05e9d8ee967466a604b7299753b
             args:
               - dragonfly
               - --logtostderr
