@@ -1,0 +1,62 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openvector
+  namespace: openvector
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.0.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  timeout: 5m
+  releaseName: openvector
+  values:
+    controllers:
+      openvector:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/h3mul/openvector
+              # Pin a digest once the first image is published (Renovate maintains it after that)
+              tag: v0.1.8@sha256:1dbe45117f3bb0ed83ad8ca5df50897f8d552e38fe092e2ca3b5464388b981e6
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+              readiness: *probe
+            resources:
+              limits:
+                memory: 128Mi
+
+    service:
+      main:
+        controller: openvector
+        ports:
+          http:
+            port: 8080
+
+    ingress:
+      app:
+        enabled: true
+        className: nginx
+        hosts:
+          - host: &host openvector.${CLUSTER_DOMAIN}
+            paths:
+              - path: /
+                pathType: Prefix
+                service:
+                  identifier: main
+                  port: http
+        tls:
+          - secretName: letsencrypt-wildcard-cert-prod
+            hosts:
+              - *host
