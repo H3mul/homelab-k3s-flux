@@ -1,10 +1,10 @@
-# Closed egress for the workspace (ta-runtime-isolation 2.1, 2.2, ta-threat-model I6). This policy
-# holds what never changes: SSH in from the LAN, DNS (the proxy that makes FQDN rules work), the
-# broker API on 8080 only, and the relay. The internet hosts it may reach are a separate policy,
-# `workspace-egress-allowlist`, rendered from the ta-policy repo (cluster/terracotta-army-egress).
-# Cilium adds the two together. The agent asks for a host with `ws egress request`, which opens a
-# PR there; the operator approves and merges it. Nothing private is reachable: no Kubernetes API,
-# other namespaces, the LAN, or the broker's sshd.
+# Workspace network policy (the operator's choice, 2026-12-04): egress is open to the public internet
+# so the agent can do arbitrary deep web dives, but nothing private is reachable. Blocked: the LAN
+# and cluster ranges (no Kubernetes API, node, other namespace, NAS or router), CGNAT, link-local and
+# node metadata, and the broker's sshd. In: SSH from ${ROUTER_NET} only. Out: DNS, the broker API (8080
+# only), the relay through its ingress, and the public internet. See ta-threat-model R14 for what this
+# gives up. The strict ta-policy allowlist (cluster/terracotta-army-egress) is no longer needed while
+# this rule is in; it stays parked in disabled/ and can be re-enabled by removing the last rule.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -36,3 +36,13 @@ spec:
         - matchName: happier.${CLUSTER_DOMAIN} # the relay sits on a LAN address behind its ingress
       toPorts:
         - ports: [{port: "443", protocol: TCP}]
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 127.0.0.0/8
+            - 224.0.0.0/4
