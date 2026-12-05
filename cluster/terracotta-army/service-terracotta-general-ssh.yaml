@@ -5,7 +5,7 @@ metadata:
   name: terracotta-general-ssh
   namespace: terracotta-army
   annotations:
-    external-dns.alpha.kubernetes.io/hostname: ta-general.${CLUSTER_DOMAIN}
+    external-dns.alpha.kubernetes.io/hostname: general.ta.${CLUSTER_DOMAIN}
 spec:
   type: LoadBalancer
   selector:
