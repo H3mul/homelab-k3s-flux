@@ -4,10 +4,6 @@ metadata:
   name: terracotta-general
   namespace: terracotta-army
 spec:
-  # Suspended until the first `v*` release of the terracotta-army repo has published the images:
-  # set the tag and digest from the release notes, add the GitHub secret (see the runbook, step 3),
-  # then flip this to false. Operator SSH keys come from TG_OPERATOR_GITHUB_USERS below.
-  suspend: true
   chart:
     spec:
       chart: app-template
