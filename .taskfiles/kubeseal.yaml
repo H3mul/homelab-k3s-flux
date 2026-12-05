@@ -42,14 +42,16 @@ tasks:
         find . -name 'sealed-secret-*.yaml' -type f | xargs -I {} -P 0 sh -c 'echo "Re-encrypting: $1" && kubeseal --re-encrypt --controller-name=sealed-secrets --controller-namespace=sealed-secrets -o yaml < "$1" | sponge "$1"' _ {}
 
   unseal:
-    desc: kubeseal decrypt a sealed secret yaml file using the latest stored private key
+    desc: kubeseal decrypt a sealed secret yaml file using the latest stored private key, output as a Secret with stringData
     preconditions:
       - sh: "test '{{.file}}' != '<no value>'"
         msg: "Variable .file is not set"
       - sh: "test -f {{.file}}"
         msg: "File {{.file}} does not exist"
     cmds:
-      - kubeseal --recovery-unseal --recovery-private-key <(sops -d sealed-secrets.sops.yaml | yq -r '.items[-1].data["tls.key"] | @base64d') < {{.file}}
+      - |
+        kubeseal --recovery-unseal -o yaml --recovery-private-key <(sops -d sealed-secrets.sops.yaml | yq -r '.items[-1].data["tls.key"] | @base64d') < {{.file}} \
+          | yq -y 'if .data then .stringData = (.data | map_values(@base64d)) | del(.data) else . end'
 
   fetch-keys:
     desc: Fetch all sealed-secret keys from kubernetes namespace and store them safely in this repo
