@@ -1,0 +1,65 @@
+# The controller, slice 0 (ta-v1-workflow section 2): reads the broker's pending-approval feed and posts
+# one Mattermost card per write approval. Outbound only, no Service, no GitHub credential. Its identity
+# to the broker is a projected, audience-bound token; the broker accepts it only on /c/v1/pending
+# (TG_CONTROLLER_IDENTITY). Suspend by scaling to 0: `grant write` over SSH keeps working.
+#
+# Operator step before it can start: create the Secret `terracotta-controller-mattermost` with keys
+# `token` (the bot's access token) and `channel` (the Mattermost channel id for the cards), sealed as
+# sealed-secret-terracotta-controller-mattermost.yaml (see docs/runbook.md in terracotta-army).
+# Set the image tag and digest from the release notes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terracotta-controller
+  namespace: terracotta-army
+  labels: {app.kubernetes.io/name: terracotta-controller}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: terracotta-controller}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: terracotta-controller}
+    spec:
+      serviceAccountName: terracotta-controller
+      automountServiceAccountToken: false # only the projected token below
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: controller
+          image: ghcr.io/h3mul/terracotta-controller:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          env:
+            - {name: TZ, value: "${TIMEZONE}"}
+            - {name: TC_BROKER, value: "http://terracotta-general:8080"}
+            - {name: TC_TOKEN_PATH, value: /run/identity/token}
+            - {name: TC_MM_URL, value: "http://mattermost.mattermost.svc:8065"}
+            - {name: TC_MM_TOKEN_PATH, value: /run/secrets/mattermost/token}
+            - name: TC_MM_CHANNEL
+              valueFrom: {secretKeyRef: {name: terracotta-controller-mattermost, key: channel}}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: identity, mountPath: /run/identity, readOnly: true}
+            - {name: mattermost, mountPath: /run/secrets/mattermost, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - name: identity
+          projected:
+            sources:
+              - serviceAccountToken: {audience: terracotta-general, expirationSeconds: 3600, path: token}
+        - name: mattermost
+          secret:
+            secretName: terracotta-controller-mattermost
+            defaultMode: 288 # 0440: only the pod's fsGroup can read
+            items: [{key: token, path: token}]

@@ -44,6 +44,7 @@ spec:
               TZ: ${TIMEZONE}
               TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
+              TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
               TG_GITHUB_APP_READER_CLIENT_ID: Iv23lizxAZNTJWiJrCLD
               TG_GITHUB_APP_READER_KEY_PATH: /etc/terracotta/secrets/reader.pem
               TG_GITHUB_APP_WRITER_CLIENT_ID: Iv23limRCQY2lISA4WbN

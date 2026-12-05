@@ -17,6 +17,12 @@ spec:
               app.kubernetes.io/name: workspace
       ports:
         - {port: 8080, protocol: TCP}
+    - from: # the controller reads /c/v1/pending (the broker checks its identity)
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: terracotta-controller
+      ports:
+        - {port: 8080, protocol: TCP}
     - from:
         - ipBlock: {cidr: "${ROUTER_NET}"}
       ports:
