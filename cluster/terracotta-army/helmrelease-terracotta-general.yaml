@@ -1,0 +1,134 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: terracotta-general
+  namespace: terracotta-army
+spec:
+  # Suspended until the first `v*` release of the terracotta-army repo has published the images:
+  # set the tag and digest from the release notes, add the GitHub secret (see the runbook, step 3),
+  # then flip this to false. Operator SSH keys come from TG_OPERATOR_GITHUB_USERS below.
+  suspend: true
+  chart:
+    spec:
+      chart: app-template
+      version: 5.0.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  timeout: 5m
+  releaseName: terracotta-general
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: true # TokenReview uses the broker's own token
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 2000 # tgadmin: owns the admin socket (0660), shared with the sshd container
+        fsGroup: 2000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+
+    controllers:
+      terracotta-general:
+        strategy: Recreate # state and host keys on one RWO volume
+        serviceAccount:
+          name: terracotta-general
+        containers:
+          broker:
+            image: &image
+              repository: ghcr.io/h3mul/terracotta-general
+              tag: v0.1.1@sha256:bdf795129cd2971419db06110f40197cdd8b7306b615763acb7087ce61d02892
+            env:
+              TZ: ${TIMEZONE}
+              TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml
+              TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
+              TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
+              TG_GITHUB_APP_READER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_READER_CLIENT_ID}}}
+              TG_GITHUB_APP_WRITER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_WRITER_CLIENT_ID}}}
+              TG_GITHUB_APP_READER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_READER_PEM # a file per key of the secret
+              TG_OPERATOR_GITHUB_USERS: "${TA_ADMIN}" # first = the administrator; append more logins after it. Their GitHub SSH keys are the operator keys (`keys refresh`)
+              TG_GITHUB_APP_WRITER_SECRET_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_WRITER_CLIENT_SECRET
+              TG_AUDIT_FILE: /var/lib/terracotta-shared/audit.log
+              TG_LISTEN_PORT: "8080"
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /healthz, port: 8080}
+              readiness: *probe
+            securityContext: &hardened
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: [ALL]}
+          sshd:
+            image: *image
+            command: [tg-sshd]
+            env:
+              TG_AUDIT_FILE: /var/lib/terracotta-shared/audit.log
+            probes:
+              liveness: &ssh-probe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: {port: 2222}
+              readiness: *ssh-probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: [ALL]}
+              runAsUser: 1001 # not the broker's uid (1000): no access to the state or token files
+
+    service:
+      main: # one service only, so it is named after the release: http://terracotta-general:8080
+        controller: terracotta-general
+        ports:
+          http: {port: 8080}
+
+    persistence:
+      data:
+        enabled: true
+        type: persistentVolumeClaim
+        size: 1Gi
+        accessMode: ReadWriteOnce
+        storageClass: truenas-ssd-iscsi
+        advancedMounts:
+          terracotta-general:
+            broker:
+              - {path: /var/lib/terracotta, subPath: state} # state.json, read and write token files: broker only
+              - {path: /var/lib/terracotta-shared, subPath: shared} # audit file and operator keys, read by sshd
+            sshd:
+              - {path: /var/lib/terracotta-shared, subPath: shared, readOnly: true}
+              - {path: /var/lib/terracotta-ssh, subPath: ssh-host-keys}
+      admin-socket:
+        type: emptyDir
+        globalMounts:
+          - path: /run/terracotta
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      policy:
+        type: configMap
+        name: terracotta-general-policy
+        advancedMounts:
+          terracotta-general:
+            broker:
+              - {path: /etc/terracotta/policy, readOnly: true} # a directory, never subPath: subPath mounts do not update
+      authorized-keys:
+        type: configMap
+        name: terracotta-general-authorized-keys
+        advancedMounts:
+          terracotta-general:
+            sshd:
+              - {path: /etc/terracotta/authorized_keys, subPath: authorized_keys, readOnly: true}
+      github:
+        type: secret
+        name: ta-gh-app-credentials # one file per key: the reader PEM and the writer client secret (the two client ids are read as env above)
+        defaultMode: 288 # 0440: the pod's fsGroup can read, nobody else
+        advancedMounts:
+          terracotta-general:
+            broker:
+              - {path: /etc/terracotta/secrets, readOnly: true}

@@ -12,6 +12,10 @@ data:
   CLUSTER_DOMAIN: "hemul.net"
   CLUSTER_DOMAIN_DNS_ZONE: "hemul.net"
 
+  # The Terracotta Army administrator: the first operator (their GitHub SSH keys log in to the broker
+  # and the workspace), the default owner of the critical repos, and the owner in the broker policy.
+  TA_ADMIN: "H3mul"
+
   DNS_EMAIL: phil.d324@gmail.com
 
   VOLSYNC_BACKUP_SCHEDULE: "0 0 * * 0" # weekly

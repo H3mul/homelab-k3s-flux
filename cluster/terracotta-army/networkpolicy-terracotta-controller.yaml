@@ -1,0 +1,31 @@
+# The controller accepts no connections. It may reach DNS, the broker API (8080) and Mattermost (8065
+# in its namespace); nothing else, in particular not GitHub and not the Kubernetes API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: terracotta-controller
+  namespace: terracotta-army
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: terracotta-controller
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: terracotta-general
+      ports:
+        - {port: 8080, protocol: TCP}
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: mattermost}
+      ports:
+        - {port: 8065, protocol: TCP}

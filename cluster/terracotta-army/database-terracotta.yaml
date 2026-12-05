@@ -1,0 +1,12 @@
+# Controller state (ta-task-intake D3). Lives in the cloudnative-pg namespace, owned by the managed
+# role `terracotta` declared in cluster/cloudnative-pg-cluster/cluster-postgres.yaml.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: terracotta
+  namespace: cloudnative-pg
+spec:
+  name: terracotta
+  owner: terracotta
+  cluster:
+    name: postgres-cluster

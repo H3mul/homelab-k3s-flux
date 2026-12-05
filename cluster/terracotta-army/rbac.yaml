@@ -1,0 +1,36 @@
+# The broker authenticates workspace calls with TokenReview, so its ServiceAccount needs only
+# system:auth-delegator. The workspace pod runs as its own ServiceAccount, whose identity is
+# the one the broker accepts (TG_SANDBOX_IDENTITY). The controller is a third identity, accepted only
+# on the read-only /c/v1/pending route (TG_CONTROLLER_IDENTITY).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: terracotta-general
+  namespace: terracotta-army
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: workspace
+  namespace: terracotta-army
+automountServiceAccountToken: false # the workspace gets only a projected, audience-bound token
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: terracotta-controller
+  namespace: terracotta-army
+automountServiceAccountToken: false # the controller gets only a projected, audience-bound token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: terracotta-general-auth-delegator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - kind: ServiceAccount
+    name: terracotta-general
+    namespace: terracotta-army

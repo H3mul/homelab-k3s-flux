@@ -1,0 +1,82 @@
+# The agent workspace: one long-lived Sandbox, SSH-reachable, secretless except for the LLM
+# credential. It needs the gvisor runtime class (set below) and the released workspace image, so its
+# Flux Kustomization lives in disabled/kustomizations until the image exists.
+apiVersion: agents.x-k8s.io/v1beta1
+kind: Sandbox
+metadata:
+  name: workspace
+  namespace: terracotta-army
+spec:
+  # PVCs are named <template>-<sandbox>: workspace-workspace, home-workspace. The list is
+  # immutable after creation, so add /nix here only once the image installs nix.
+  volumeClaimTemplates:
+    - metadata: {name: workspace}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: truenas-ssd-iscsi
+        resources: {requests: {storage: 50Gi}}
+    - metadata: {name: home}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: truenas-ssd-iscsi
+        resources: {requests: {storage: 10Gi}}
+  podTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: workspace # selected by the NetworkPolicies and the ssh Service
+    spec:
+      runtimeClassName: gvisor # registered by the Talos gVisor extension (cluster/agent-sandbox)
+      serviceAccountName: workspace
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: workspace
+          image: ghcr.io/h3mul/terracotta-workspace:v0.1.1@sha256:3b62ebb939dc3145441390a0965cb7c4b87c57f474b91b2c61bdbf9b69866928
+          env:
+            - {name: TG_BROKER, value: "http://terracotta-general:8080"}
+            - {name: TG_TOKEN_FILE, value: /run/identity/token}
+            - {name: WS_POLICY_REPO, value: "${TA_ADMIN}/ta-policy"} # where `ws egress request` opens its PRs
+            - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
+          ports:
+            - {name: ssh, containerPort: 2222}
+          readinessProbe:
+            exec: {command: [ws-supervisor, --health]}
+            periodSeconds: 15
+          livenessProbe:
+            exec: {command: [ws-supervisor, --health]}
+            periodSeconds: 30
+            failureThreshold: 4
+          resources:
+            requests: {cpu: 500m, memory: 2Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: workspace, mountPath: /workspace}
+            - {name: home, mountPath: /home/agent}
+            - {name: tmp, mountPath: /tmp}
+            - {name: run-sshd, mountPath: /run/sshd}
+            - {name: identity, mountPath: /run/identity, readOnly: true}
+            - {name: authorized-keys, mountPath: /etc/terracotta-workspace/authorized_keys, subPath: authorized_keys, readOnly: true}
+            # ta-threat-model 1.4: the claude setup-token credential, a read-only 0600 file. The
+            # launcher exports it into the agent process only (ta-workspace-pod 2.2).
+            - {name: llm-credential, mountPath: /run/secrets/llm, readOnly: true}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - {name: run-sshd, emptyDir: {}}
+        - name: identity # projected, audience-bound, short-lived: the only credential the broker accepts
+          projected:
+            sources:
+              - serviceAccountToken: {audience: terracotta-general, expirationSeconds: 3600, path: token}
+        - name: authorized-keys
+          configMap: {name: terracotta-general-authorized-keys}
+        - name: llm-credential
+          secret: {secretName: ta-claude-token, defaultMode: 288, optional: true} # 0440, fsGroup reads; file CLAUDE_OAUTH_TOKEN

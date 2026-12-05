@@ -1,0 +1,10 @@
+# Optional extra operator SSH keys (one that is not on the GitHub account). The keys of the
+# GitHub users in TG_OPERATOR_GITHUB_USERS are fetched automatically and need no entry here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: terracotta-general-authorized-keys
+  namespace: terracotta-army
+data:
+  authorized_keys: |
+    # ssh-ed25519 AAAA... extra-key

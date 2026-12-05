@@ -1,0 +1,48 @@
+# Workspace network policy (the operator's choice, 2026-12-04): egress is open to the public internet
+# so the agent can do arbitrary deep web dives, but nothing private is reachable. Blocked: the LAN
+# and cluster ranges (no Kubernetes API, node, other namespace, NAS or router), CGNAT, link-local and
+# node metadata, and the broker's sshd. In: SSH from ${ROUTER_NET} only. Out: DNS, the broker API (8080
+# only), the relay through its ingress, and the public internet. See ta-threat-model R14 for what this
+# gives up. The strict ta-policy allowlist (cluster/terracotta-army-egress) is no longer needed while
+# this rule is in; it stays parked in disabled/ and can be re-enabled by removing the last rule.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: workspace
+  namespace: terracotta-army
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: workspace
+  ingress:
+    - fromCIDR: ["${ROUTER_NET}"]
+      toPorts:
+        - ports: [{port: "2222", protocol: TCP}]
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s:k8s-app": kube-dns
+      toPorts:
+        - ports: [{port: "53", protocol: ANY}]
+          rules:
+            dns: [{matchPattern: "*"}]
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: terracotta-general
+      toPorts:
+        - ports: [{port: "8080", protocol: TCP}] # the sandbox API only, never 2222
+    - toFQDNs:
+        - matchName: happier.${CLUSTER_DOMAIN} # the relay sits on a LAN address behind its ingress
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 127.0.0.0/8
+            - 224.0.0.0/4

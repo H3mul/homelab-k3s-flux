@@ -1,0 +1,22 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: terracotta-army
+  namespace: flux-system
+spec:
+  interval: 15m
+  path: ./cluster/terracotta-army
+  prune: true
+  timeout: 2m
+  # the controller database (managed role and Database in the shared Postgres), and the Seaweed
+  # CRDs + cluster (S3 bucket and credentials)
+  dependsOn:
+    - name: cloudnative-pg-cluster
+    - name: seaweedfs
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-settings
