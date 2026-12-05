@@ -141,11 +141,11 @@ spec:
             tts:
               - platform: google_translate
 
-            http:
-              use_x_forwarded_for: true
-              trusted_proxies:
-                - 0.0.0.0/0
-                - 10.244.0.0/24
+            # http:
+            #   use_x_forwarded_for: true
+            #   trusted_proxies:
+            #     - 0.0.0.0/0
+            #     - 10.244.0.0/24
 
             homeassistant:
               allowlist_external_dirs:
