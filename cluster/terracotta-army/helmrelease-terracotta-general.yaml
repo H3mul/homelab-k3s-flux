@@ -45,9 +45,11 @@ spec:
               TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
-              TG_GITHUB_APP_READER_KEY_PATH: /etc/terracotta/secrets/reader.pem
+              TG_GITHUB_APP_READER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_READER_CLIENT_ID}}}
+              TG_GITHUB_APP_WRITER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_WRITER_CLIENT_ID}}}
+              TG_GITHUB_APP_READER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_READER_PEM # a file per key of the secret
               TG_OPERATOR_GITHUB_USERS: "${TA_ADMIN}" # first = the administrator; append more logins after it. Their GitHub SSH keys are the operator keys (`keys refresh`)
-              TG_GITHUB_APP_WRITER_SECRET_PATH: /etc/terracotta/secrets/writer-secret
+              TG_GITHUB_APP_WRITER_SECRET_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_WRITER_CLIENT_SECRET
               TG_AUDIT_FILE: /var/lib/terracotta-shared/audit.log
               TG_LISTEN_PORT: "8080"
             probes:
@@ -124,7 +126,7 @@ spec:
               - {path: /etc/terracotta/authorized_keys, subPath: authorized_keys, readOnly: true}
       github:
         type: secret
-        name: terracotta-general-github # reader.pem and writer-secret
+        name: ta-gh-app-credentials # one file per key: the reader PEM and the writer client secret (the two client ids are read as env above)
         defaultMode: 288 # 0440: the pod's fsGroup can read, nobody else
         advancedMounts:
           terracotta-general:

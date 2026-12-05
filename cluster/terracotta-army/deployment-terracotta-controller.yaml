@@ -3,9 +3,8 @@
 # to the broker is a projected, audience-bound token; the broker accepts it only on /c/v1/pending
 # (TG_CONTROLLER_IDENTITY). Suspend by scaling to 0: `grant write` over SSH keeps working.
 #
-# Operator step before it can start: create the Secret `terracotta-controller-mattermost` with keys
-# `token` (the bot's access token) and `channel` (the approvals channel's NAME; the bot must be a member), sealed as
-# sealed-secret-terracotta-controller-mattermost.yaml (see docs/runbook.md in terracotta-army).
+# Secret: `ta-mattermost-bot-credentials` (sealed, committed): MM_BOT_TOKEN_SECRET is the bot's access token,
+# MM_BOT_HUMAN_APPROVAL_CHANNEL the approvals channel's NAME (the bot must be a member).
 # Set the image tag and digest from the release notes.
 apiVersion: apps/v1
 kind: Deployment
@@ -41,7 +40,7 @@ spec:
             - {name: TC_MM_URL, value: "http://mattermost.mattermost.svc:8065"}
             - {name: TC_MM_TOKEN_PATH, value: /run/secrets/mattermost/token}
             - name: TC_MM_CHANNEL
-              valueFrom: {secretKeyRef: {name: terracotta-controller-mattermost, key: channel}}
+              valueFrom: {secretKeyRef: {name: ta-mattermost-bot-credentials, key: MM_BOT_HUMAN_APPROVAL_CHANNEL}}
           resources:
             requests: {cpu: 10m, memory: 48Mi}
           securityContext:
@@ -60,6 +59,6 @@ spec:
               - serviceAccountToken: {audience: terracotta-general, expirationSeconds: 3600, path: token}
         - name: mattermost
           secret:
-            secretName: terracotta-controller-mattermost
+            secretName: ta-mattermost-bot-credentials
             defaultMode: 288 # 0440: only the pod's fsGroup can read
-            items: [{key: token, path: token}]
+            items: [{key: MM_BOT_TOKEN_SECRET, path: token}] # the access token; MM_BOT_TOKEN_ID is only its label and is not needed

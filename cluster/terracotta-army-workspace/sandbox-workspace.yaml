@@ -79,4 +79,4 @@ spec:
         - name: authorized-keys
           configMap: {name: terracotta-general-authorized-keys}
         - name: llm-credential
-          secret: {secretName: workspace-llm-credential, defaultMode: 288, optional: true} # 0440, fsGroup reads
+          secret: {secretName: ta-claude-token, defaultMode: 288, optional: true} # 0440, fsGroup reads; file CLAUDE_OAUTH_TOKEN
