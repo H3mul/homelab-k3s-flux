@@ -4,7 +4,7 @@
 # (TG_CONTROLLER_IDENTITY). Suspend by scaling to 0: `grant write` over SSH keeps working.
 #
 # Operator step before it can start: create the Secret `terracotta-controller-mattermost` with keys
-# `token` (the bot's access token) and `channel` (the Mattermost channel id for the cards), sealed as
+# `token` (the bot's access token) and `channel` (the approvals channel's NAME; the bot must be a member), sealed as
 # sealed-secret-terracotta-controller-mattermost.yaml (see docs/runbook.md in terracotta-army).
 # Set the image tag and digest from the release notes.
 apiVersion: apps/v1
