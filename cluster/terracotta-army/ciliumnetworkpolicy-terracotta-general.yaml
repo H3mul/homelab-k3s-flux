@@ -1,0 +1,16 @@
+# The broker's TokenReview calls go to the API server. Cilium treats the control-plane nodes as the
+# kube-apiserver entity, not as ipBlock addresses, so the 6443 ipBlock rule in the NetworkPolicy never
+# matches; this adds the allow (Cilium and Kubernetes policies add up).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: terracotta-general-kube-apiserver
+  namespace: terracotta-army
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: terracotta-general
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports: [{port: "6443", protocol: TCP}]
