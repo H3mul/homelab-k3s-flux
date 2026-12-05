@@ -1,5 +1,5 @@
-# The reviewed policy repo; only its rendered egress policy is applied. main is protected, so what
-# Flux sees was merged by the operator after the egress-approval gate.
+# The reviewed policy repo; only its rendered egress policy and the broker policy are applied. main is protected, so what
+# Flux sees was merged by the operator: the merge is the approval, there is no second step.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
@@ -13,3 +13,4 @@ spec:
   ignore: |
     /*
     !/generated
+    !/deploy

@@ -42,13 +42,13 @@ spec:
               tag: v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
             env:
               TZ: ${TIMEZONE}
-              TG_POLICY: /etc/terracotta/policy.yaml
+              TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_GITHUB_APP_READER_CLIENT_ID: Iv23lizxAZNTJWiJrCLD
-              TG_GITHUB_APP_READER_KEY: /etc/terracotta/secrets/reader.pem
+              TG_GITHUB_APP_READER_KEY_PATH: /etc/terracotta/secrets/reader.pem
               TG_GITHUB_APP_WRITER_CLIENT_ID: Iv23limRCQY2lISA4WbN
               TG_OPERATOR_GITHUB_USERS: "${TA_ADMIN}" # first = the administrator; append more logins after it. Their GitHub SSH keys are the operator keys (`keys refresh`)
-              TG_GITHUB_APP_WRITER_SECRET: /etc/terracotta/secrets/writer-secret
+              TG_GITHUB_APP_WRITER_SECRET_PATH: /etc/terracotta/secrets/writer-secret
               TG_AUDIT_FILE: /var/lib/terracotta/audit.log
               TG_LISTEN_PORT: "8080"
             probes:
@@ -110,7 +110,7 @@ spec:
         advancedMounts:
           terracotta-general:
             broker:
-              - {path: /etc/terracotta/policy.yaml, subPath: policy.yaml, readOnly: true}
+              - {path: /etc/terracotta/policy, readOnly: true} # a directory, never subPath: subPath mounts do not update
       authorized-keys:
         type: configMap
         name: terracotta-general-authorized-keys
