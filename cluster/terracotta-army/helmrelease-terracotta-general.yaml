@@ -25,8 +25,8 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        runAsGroup: 2000 # tgadmin: owns the admin socket (0660), shared with the sshd container
+        fsGroup: 2000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: {type: RuntimeDefault}
 
@@ -49,7 +49,7 @@ spec:
               TG_GITHUB_APP_WRITER_CLIENT_ID: Iv23limRCQY2lISA4WbN
               TG_OPERATOR_GITHUB_USERS: "${TA_ADMIN}" # first = the administrator; append more logins after it. Their GitHub SSH keys are the operator keys (`keys refresh`)
               TG_GITHUB_APP_WRITER_SECRET_PATH: /etc/terracotta/secrets/writer-secret
-              TG_AUDIT_FILE: /var/lib/terracotta/audit.log
+              TG_AUDIT_FILE: /var/lib/terracotta-shared/audit.log
               TG_LISTEN_PORT: "8080"
             probes:
               liveness: &probe
@@ -66,7 +66,7 @@ spec:
             image: *image
             command: [tg-sshd]
             env:
-              TG_AUDIT_FILE: /var/lib/terracotta/audit.log
+              TG_AUDIT_FILE: /var/lib/terracotta-shared/audit.log
             probes:
               liveness: &ssh-probe
                 enabled: true
@@ -74,7 +74,11 @@ spec:
                 spec:
                   tcpSocket: {port: 2222}
               readiness: *ssh-probe
-            securityContext: *hardened
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: [ALL]}
+              runAsUser: 1001 # not the broker's uid (1000): no access to the state or token files
 
     service:
       main: # one service only, so it is named after the release: http://terracotta-general:8080
@@ -92,9 +96,10 @@ spec:
         advancedMounts:
           terracotta-general:
             broker:
-              - {path: /var/lib/terracotta, subPath: state}
+              - {path: /var/lib/terracotta, subPath: state} # state.json, read and write token files: broker only
+              - {path: /var/lib/terracotta-shared, subPath: shared} # audit file and operator keys, read by sshd
             sshd:
-              - {path: /var/lib/terracotta, subPath: state}
+              - {path: /var/lib/terracotta-shared, subPath: shared, readOnly: true}
               - {path: /var/lib/terracotta-ssh, subPath: ssh-host-keys}
       admin-socket:
         type: emptyDir
