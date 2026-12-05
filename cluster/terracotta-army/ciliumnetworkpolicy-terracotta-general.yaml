@@ -1,6 +1,8 @@
-# The broker's TokenReview calls go to the API server. Cilium treats the control-plane nodes as the
-# kube-apiserver entity, not as ipBlock addresses, so the 6443 ipBlock rule in the NetworkPolicy never
-# matches; this adds the allow (Cilium and Kubernetes policies add up).
+# Cilium sees cluster nodes as entities, not as ipBlock addresses, so two NetworkPolicy rules never match:
+# - egress 6443: the broker's TokenReview calls to the API server (kube-apiserver entity);
+# - ingress 2222: operator ssh arrives through the LoadBalancer SNATed to a node address, so the source
+#   identity is host/remote-node/kube-apiserver, never the LAN CIDR. Who may reach the LB is the router's call.
+# Cilium and Kubernetes policies add up, so the NetworkPolicy rules stay as they are.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -14,3 +16,7 @@ spec:
     - toEntities: [kube-apiserver]
       toPorts:
         - ports: [{port: "6443", protocol: TCP}]
+  ingress:
+    - fromEntities: [host, remote-node, kube-apiserver]
+      toPorts:
+        - ports: [{port: "2222", protocol: TCP}]
