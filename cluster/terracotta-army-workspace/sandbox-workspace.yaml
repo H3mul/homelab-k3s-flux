@@ -38,7 +38,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: workspace
-          image: ghcr.io/h3mul/terracotta-workspace:v0.1.4@sha256:d3a08ffa1c87835af0bb2f6ff35438768f66ef41e01a90d564488cfeca160ff2
+          image: ghcr.io/h3mul/terracotta-workspace:v0.1.5@sha256:d43a5e4c7596bd0d7c2f8cbfbd6b01a014f2af52686756f249249a42bb42b4ed
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
