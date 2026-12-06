@@ -1,5 +1,5 @@
-# Move to bootstrap/kustomizations once the workspace image has been released and its digest is set in
-# sandbox-workspace.yaml (the gvisor runtime class is already on every node).
+# The agent workspace: image digest is set in sandbox-workspace.yaml, gvisor is on every node. The strict
+# egress allowlist (terracotta-army-egress) is parked, so this does not wait for it.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -12,7 +12,6 @@ spec:
   timeout: 5m
   dependsOn:
     - name: agent-sandbox
-    - name: terracotta-army-egress
     - name: terracotta-army
   sourceRef:
     kind: GitRepository
