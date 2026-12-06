@@ -1,0 +1,69 @@
+# The Sandbox controller creates the workspace pod once and never rolls it when the Sandbox's image
+# changes. Every 5 minutes this compares the running pod's image with the Sandbox spec and deletes the
+# pod on a mismatch; the controller recreates it from the current spec. /workspace and /home/agent are
+# PVCs and survive; /tmp is rebuilt by the supervisor. A live ssh session is dropped by the roll.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: roll-workspace, namespace: terracotta-army}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: roll-workspace, namespace: terracotta-army}
+rules:
+  - {apiGroups: [agents.x-k8s.io], resources: [sandboxes], resourceNames: [workspace], verbs: [get]}
+  - {apiGroups: [""], resources: [pods], resourceNames: [workspace], verbs: [get, delete]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: roll-workspace, namespace: terracotta-army}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: roll-workspace}
+subjects: [{kind: ServiceAccount, name: roll-workspace, namespace: terracotta-army}]
+---
+# In-cluster kubectl reaches the API server by IP (no DNS); Cilium sees it as an entity, not an ipBlock.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: roll-workspace-kube-apiserver, namespace: terracotta-army}
+spec:
+  endpointSelector:
+    matchLabels: {app.kubernetes.io/name: roll-workspace}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports: [{port: "6443", protocol: TCP}]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: roll-workspace, namespace: terracotta-army}
+spec:
+  schedule: '*/5 * * * *'
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels: {app.kubernetes.io/name: roll-workspace}
+        spec:
+          serviceAccountName: roll-workspace
+          automountServiceAccountToken: true # the job's whole purpose is the API call
+          restartPolicy: Never
+          securityContext: {runAsNonRoot: true, runAsUser: 1001, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: roll
+              image: bitnami/kubectl@sha256:dcd171e373cc4d94003388f7f63aa95a67ec17aef68cdb65f122ee324d72da3f
+              securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}, readOnlyRootFilesystem: true}
+              command:
+                - sh
+                - -ec
+                - |
+                  want=$(kubectl get sandbox workspace -o jsonpath='{.spec.podTemplate.spec.containers[0].image}')
+                  have=$(kubectl get pod workspace -o jsonpath='{.spec.containers[0].image}' 2>/dev/null || true)
+                  [ -n "$want" ] || { echo "no image in the Sandbox spec" >&2; exit 1; }
+                  [ -z "$have" ] && { echo "no pod yet"; exit 0; }
+                  [ "$have" = "$want" ] && { echo "current: $have"; exit 0; }
+                  echo "rolling: $have -> $want"
+                  kubectl delete pod workspace --wait=false
