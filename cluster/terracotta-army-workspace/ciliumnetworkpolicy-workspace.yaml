@@ -18,6 +18,9 @@ spec:
     - fromCIDR: ["${ROUTER_NET}"]
       toPorts:
         - ports: [{port: "2222", protocol: TCP}]
+    - fromEntities: [host, remote-node, kube-apiserver] # the LoadBalancer SNATs ssh to a node address, which Cilium does not match to the CIDR
+      toPorts:
+        - ports: [{port: "2222", protocol: TCP}]
   egress:
     - toEndpoints:
         - matchLabels:
