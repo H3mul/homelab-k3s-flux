@@ -1,10 +1,16 @@
-# Workspace network policy (the operator's choice, 2026-12-04): egress is open to the public internet
-# so the agent can do arbitrary deep web dives, but nothing private is reachable. Blocked: the LAN
-# and cluster ranges (no Kubernetes API, node, other namespace, NAS or router), CGNAT, link-local and
-# node metadata, and the broker's sshd. In: SSH from ${ROUTER_NET} only. Out: DNS, the broker API (8080
-# only), the relay through its ingress, and the public internet. See ta-threat-model R14 for what this
-# gives up. The strict ta-policy allowlist (cluster/terracotta-army-egress) is no longer needed while
-# this rule is in; it stays parked in disabled/ and can be re-enabled by removing the last rule.
+# Workspace network policy (the operator's choice, 2026-12-04): the agent may reach the PUBLIC internet
+# freely (any port, any protocol) for deep web research, and nothing private. Allowed:
+#   in:  ssh (2222) from ${ROUTER_NET}; the LoadBalancer SNATs it to a node address, which Cilium sees as
+#        an entity, not as the CIDR, so both are listed
+#   out: DNS, the broker API (8080 only, never its sshd), the happier relay through its ingress, and every
+#        public address
+# Everything else is closed: the LAN and cluster ranges (no Kubernetes API, node, other namespace, NAS or
+# router), CGNAT, link-local and node metadata. See ta-threat-model R14 for what this gives up. The strict
+# ta-policy allowlist (cluster/terracotta-army-egress) stays parked in disabled/.
+#
+# DNS has two rules because the pod runs under gVisor, whose own network stack skips Cilium's service
+# translation: the pod queries the kube-dns Service address (10.96.0.10), and policy sees that address,
+# not a CoreDNS pod. Both rules inspect DNS so that toFQDNs can learn the relay's address.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -30,6 +36,11 @@ spec:
         - ports: [{port: "53", protocol: ANY}]
           rules:
             dns: [{matchPattern: "*"}]
+    - toCIDR: ["10.96.0.10/32"] # the kube-dns Service address (see the note above)
+      toPorts:
+        - ports: [{port: "53", protocol: ANY}]
+          rules:
+            dns: [{matchPattern: "*"}]
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/name: terracotta-general
@@ -49,3 +60,7 @@ spec:
             - 169.254.0.0/16
             - 127.0.0.0/8
             - 224.0.0.0/4
+            - 0.0.0.0/8
+            - 192.0.0.0/24
+            - 198.18.0.0/15
+            - 240.0.0.0/4
