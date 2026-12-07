@@ -39,7 +39,7 @@ spec:
             env:
               TZ: ${TIMEZONE}
               TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml
-              TG_POLICY_REPO: ${TA_ADMIN}/ta-policy # `ta onboard` opens its policy PR here (file deploy/broker.yaml)
+              TG_POLICY_REPO: ${TA_ADMIN}/ta-policy # `ta repo-onboard` opens its policy PR here (file deploy/broker.yaml)
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
               TG_GITHUB_APP_READER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_READER_CLIENT_ID}}}

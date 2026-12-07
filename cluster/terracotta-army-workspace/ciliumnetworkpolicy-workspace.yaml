@@ -5,8 +5,8 @@
 #   out: DNS, the broker API (8080 only, never its sshd), the happier relay through its ingress, and every
 #        public address
 # Everything else is closed: the LAN and cluster ranges (no Kubernetes API, node, other namespace, NAS or
-# router), CGNAT, link-local and node metadata. See ta-threat-model R14 for what this gives up. The strict
-# ta-policy allowlist (cluster/terracotta-army-egress) stays parked in disabled/.
+# router), CGNAT, link-local and node metadata. See ta-threat-model R14 for what this gives up. TA owns no egress
+# policy (ta-v1-scope-reset R-D2): this static rule set is the whole of it, one policy per pod class.
 #
 # DNS has two rules because the pod runs under gVisor, whose own network stack skips Cilium's service
 # translation: the pod queries the kube-dns Service address (10.96.0.10), and policy sees that address,
