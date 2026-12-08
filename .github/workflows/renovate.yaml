@@ -15,6 +15,12 @@ on:
 jobs:
   renovate:
     runs-on: ubuntu-latest
+    # Renovate stops after ~2 automerges per run, so chain several runs to drain the queue.
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
