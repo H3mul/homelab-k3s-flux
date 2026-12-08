@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: loki
-      version: 6.55.x
+      version: 7.7.x
       sourceRef:
         kind: HelmRepository
         name: grafana
