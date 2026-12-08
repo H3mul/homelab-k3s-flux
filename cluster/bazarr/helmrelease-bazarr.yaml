@@ -56,7 +56,7 @@ spec:
       config:
         enabled: true
         type: pvc
-        size: 200Mi
+        size: 1Gi
         mountPath: /config
         storageClass: truenas-ssd-iscsi
 
