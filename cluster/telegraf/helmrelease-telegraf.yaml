@@ -18,7 +18,7 @@ spec:
   values:
     image:
       repository: telegraf
-      tag: 1.32-alpine@sha256:9613ea0126325721f7087013726dadd23bf0aff8caed38d9337c449cdb66f05b
+      tag: 1.40-alpine@sha256:cf86d98a43dc341ef551f0ed9e7d0e77363ef8be1de2fb6de4fb4103fb415da1
       PullPolicy: IfNotPresent
 
     service:
