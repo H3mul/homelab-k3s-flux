@@ -69,7 +69,6 @@ spec:
     service:
       main: # named after the release: http://terracotta-gate:8081
         controller: terracotta-gate
-        clusterIP: 10.98.138.53 # pinned: the workspace CiliumNetworkPolicy allows this address (gVisor skips service translation)
         ports:
           http: {port: 8081}
 

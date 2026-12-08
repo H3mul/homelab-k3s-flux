@@ -83,7 +83,6 @@ spec:
     service:
       main: # one service only, so it is named after the release: http://terracotta-general:8080
         controller: terracotta-general
-        clusterIP: 10.108.49.133 # pinned: the workspace CiliumNetworkPolicy allows this address (gVisor skips service translation)
         ports:
           http: {port: 8080}
 

@@ -51,15 +51,6 @@ spec:
             app.kubernetes.io/name: terracotta-gate
       toPorts:
         - ports: [{port: "8081", protocol: TCP}] # the git gate: pushes to private repos without rulesets (`ws pr`, `git push`)
-    # Under gVisor the pod's own network stack skips Cilium's service translation (see the DNS note above), so a call to
-    # http://terracotta-general:8080 or http://terracotta-gate:8081 reaches policy as the Service address, which the endpoint
-    # rules do not match. The ClusterIPs are pinned in the two HelmReleases (`clusterIP`); change them together.
-    - toCIDR: ["10.108.49.133/32"] # terracotta-general Service
-      toPorts:
-        - ports: [{port: "8080", protocol: TCP}]
-    - toCIDR: ["10.98.138.53/32"] # terracotta-gate Service
-      toPorts:
-        - ports: [{port: "8081", protocol: TCP}]
     - toFQDNs:
         - matchName: happier.${CLUSTER_DOMAIN} # the relay sits on a LAN address behind its ingress
       toPorts:
