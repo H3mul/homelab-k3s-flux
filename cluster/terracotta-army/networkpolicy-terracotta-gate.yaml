@@ -1,0 +1,30 @@
+# The gate (8081) is reachable only from the workspace pod. Egress: DNS, the Kubernetes API (TokenReview,
+# see the Cilium policy beside it) and GitHub over HTTPS (git fetch and push, the Pusher token mint, the PR call).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: terracotta-gate
+  namespace: terracotta-army
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: terracotta-gate
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: workspace
+      ports:
+        - {port: 8081, protocol: TCP}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    - to:
+        - ipBlock: {cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]}
+      ports:
+        - {port: 443, protocol: TCP}

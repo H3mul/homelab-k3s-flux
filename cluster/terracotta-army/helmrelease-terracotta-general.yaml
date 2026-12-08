@@ -35,7 +35,7 @@ spec:
           broker:
             image: &image
               repository: ghcr.io/h3mul/terracotta-general
-              tag: v0.1.5@sha256:9f4e642a473d4bfcb91df424c7822134207efc36955e419878732be444980607
+              tag: v0.2.0@sha256:684659d330356acae238933626a84fa1232250f49009242a43c72cce7725b204
             env:
               TZ: ${TIMEZONE}
               TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml

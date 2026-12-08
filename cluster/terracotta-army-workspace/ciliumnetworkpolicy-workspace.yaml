@@ -2,7 +2,7 @@
 # freely (any port, any protocol) for deep web research, and nothing private. Allowed:
 #   in:  ssh (2222) from ${ROUTER_NET}; the LoadBalancer SNATs it to a node address, which Cilium sees as
 #        an entity, not as the CIDR, so both are listed
-#   out: DNS, the broker API (8080 only, never its sshd), the happier relay through its ingress, and every
+#   out: DNS, the broker API (8080 only, never its sshd), the git gate (8081), the happier relay through its ingress, and every
 #        public address
 # Everything else is closed: the LAN and cluster ranges (no Kubernetes API, node, other namespace, NAS or
 # router), CGNAT, link-local and node metadata. See ta-threat-model R14 for what this gives up. TA owns no egress
@@ -46,6 +46,11 @@ spec:
             app.kubernetes.io/name: terracotta-general
       toPorts:
         - ports: [{port: "8080", protocol: TCP}] # the sandbox API only, never 2222
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: terracotta-gate
+      toPorts:
+        - ports: [{port: "8081", protocol: TCP}] # the git gate: pushes to private repos without rulesets (`ws pr`, `git push`)
     - toFQDNs:
         - matchName: happier.${CLUSTER_DOMAIN} # the relay sits on a LAN address behind its ingress
       toPorts:
