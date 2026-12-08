@@ -114,7 +114,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-token
-              tag: 1.21.0@sha256:94f10347dfb6abe29b3a8c8dcd3b8d32d870fd5506c7e3a30880b0b1e9bc5c76
+              tag: 1.22.0@sha256:b08dcbb00f40d64177a90910ac83bfe8ce496f71dd786ad506d2ca1fa2e7de36
             env:
               NODE_ENV: production
               YOUTUBE_REMOTE_LOGIN_ENABLED: "false"
