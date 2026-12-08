@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/theme-park
-              tag: 1.22.2@sha256:3570fbc754031d7a5c233f0b5e0dae6e42dd4e3206260f5fb9ad708958b8c559
+              tag: 1.24.0@sha256:de416ba7796d788ae54550c235d3c5a18c05052cf2474eee8de7da92616e777f
             env:
               TZ: "${TIMEZONE}"
 
