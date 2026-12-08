@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 1.5.x
+      version: 5.3.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -26,15 +26,15 @@ spec:
       TZ: ${TIMEZONE}
 
     service:
-      main:
+      app:
+        controller: bazarr
         ports:
           http:
             port: 6767
 
     ingress:
-      main:
-        enabled: true
-        ingressClassName: nginx
+      app:
+        className: nginx
         annotations:
           nginx.ingress.kubernetes.io/configuration-snippet: |
             proxy_hide_header "x-webkit-csp";
@@ -47,10 +47,13 @@ spec:
           - host: &host bazarr.${CLUSTER_DOMAIN}
             paths:
               - path: /
+                service:
+                  identifier: app
+                  port: http
         tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *host
+          - secretName: letsencrypt-wildcard-cert-prod
+            hosts:
+              - *host
 
     persistence:
       config:
@@ -59,8 +62,13 @@ spec:
         size: 1Gi
         mountPath: /config
         storageClass: truenas-ssd-iscsi
+        accessMode: ReadWriteOnce
+        globalMounts:
+          - path: /config
 
       media:
         enabled: true
+        type: persistentVolumeClaim
         existingClaim: qbittorrent-download
-        mountPath: /downloads
+        globalMounts:
+          - path: /downloads
