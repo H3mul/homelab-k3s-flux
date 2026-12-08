@@ -18,7 +18,7 @@ spec:
   values:
     image:
       repository: ghcr.io/h3mul/netboot-xyz
-      tag: 2.0.89@sha256:77db79c62bcf4590528df0d3c70bba399dfccc17756caf46a832e3b4cbc720c3
+      tag: 3.0.3@sha256:0529ed3442e0de0cb78b709415dd5179489dbc95bb6feed35df8ba3a5b639fdf
 
     service:
       main:
