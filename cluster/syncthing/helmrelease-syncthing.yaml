@@ -22,7 +22,7 @@ spec:
           main:
             image:
               repository: syncthing/syncthing
-              tag: 1.30.0@sha256:74eeedb08d4912763055594f8bd98bfc039f3bc504b6cd2c2adc8294111c1251
+              tag: 2.2.0@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078
             env:
               PUID: ${FILESHARE_USER_ID}
               PGID: ${FILESHARE_GROUP_ID}
