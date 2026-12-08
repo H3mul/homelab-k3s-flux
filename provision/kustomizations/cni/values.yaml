@@ -12,6 +12,11 @@ k8sServiceHost: homelab.hemul.net
 k8sServicePort: 6443
 kubeProxyReplacement: true
 kubeProxyReplacementHealthzBindAddr: 0.0.0.0:10256
+socketLB:
+  # Translate Service addresses per packet in pod namespaces, not at connect(). A gVisor pod (terracotta-army
+  # workspace) has its own network stack, so connect()-time translation never runs and policy would see the
+  # ClusterIP, which no toEndpoints rule matches. Host-namespace socket LB (node-local clients) is unchanged.
+  hostNamespaceOnly: true
 pmtuDiscover: true
 bpf:
   # datapathMode: netkit
