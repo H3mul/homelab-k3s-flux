@@ -11,6 +11,12 @@ metadata:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
+  name: terracotta-gate # the git gate TokenReviews the workspace's identity too (ta-git-gate)
+  namespace: terracotta-army
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
   name: workspace
   namespace: terracotta-army
 automountServiceAccountToken: false # the workspace gets only a projected, audience-bound token
@@ -33,4 +39,17 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: terracotta-general
+    namespace: terracotta-army
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: terracotta-gate-auth-delegator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - kind: ServiceAccount
+    name: terracotta-gate
     namespace: terracotta-army

@@ -1,5 +1,5 @@
-# The agent workspace: image digest is set in sandbox-workspace.yaml, gvisor is on every node. The strict
-# egress allowlist (terracotta-army-egress) is parked, so this does not wait for it.
+# The agent workspace: image digest is set in sandbox-workspace.yaml, gvisor is on every node. Network
+# scope is the static CiliumNetworkPolicy in cluster/terracotta-army-workspace.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
