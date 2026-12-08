@@ -117,7 +117,7 @@ spec:
 
     # For OpenFaaS Pro and the Function CRD
     operator:
-      image: ghcr.io/openfaasltd/faas-netes:0.5.101@sha256:2454d470fd9bcb290b347bef3ad8dc28038164a9f9b6ce5d726789e8e041616e
+      image: ghcr.io/openfaasltd/faas-netes:0.6.3@sha256:8bbaf0ca2f871124e26fc8d21ce05442d9d7949403bd9dc5e5c70f95eed2a5e1
       create: false
       resources:
         requests:
@@ -125,7 +125,7 @@ spec:
           cpu: "50m"
 
     faasnetesPro:
-      image: ghcr.io/openfaasltd/faas-netes:0.5.101@sha256:2454d470fd9bcb290b347bef3ad8dc28038164a9f9b6ce5d726789e8e041616e
+      image: ghcr.io/openfaasltd/faas-netes:0.6.3@sha256:8bbaf0ca2f871124e26fc8d21ce05442d9d7949403bd9dc5e5c70f95eed2a5e1
 
     # For the Community Edition
     faasnetes:
