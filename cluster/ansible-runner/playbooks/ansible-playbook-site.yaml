@@ -98,7 +98,7 @@
         definition:
           services:
             mongo:
-              image: mongo:8.3.17@sha256:a387ca714af4a646dc05ae2006998315875726f93be45fe83be5f7076b636afa
+              image: mongo:9.0.8@sha256:f3ab7aaf2a3e69494655e418eb450569a0bb6a1a913c3dc624245a0000bfaf4b
               container_name: mongo
               networks:
                 - pritunl
