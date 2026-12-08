@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 1.5.x
+      version: 5.3.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -16,25 +16,29 @@ spec:
   timeout: 5m
   releaseName: bazarr
   values:
-    image:
-      repository: linuxserver/bazarr
-      tag: 1.5.6@sha256:047222423d6d8556a88581b189175bec57f286f120b52ba29c0390fe6babaa5a
-
-    env:
-      PUID: ${FILESHARE_USER_ID}
-      PGID: ${FILESHARE_GROUP_ID}
-      TZ: ${TIMEZONE}
+    controllers:
+      bazarr:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: linuxserver/bazarr
+              tag: 1.6.2@sha256:77e30b8d0b2c2c5e23b011bb14b37ca590f17627bf2f0b4852323a3e6acd3ec6
+            env:
+              PUID: ${FILESHARE_USER_ID}
+              PGID: ${FILESHARE_GROUP_ID}
+              TZ: ${TIMEZONE}
 
     service:
-      main:
+      app:
+        controller: bazarr
         ports:
           http:
             port: 6767
 
     ingress:
-      main:
-        enabled: true
-        ingressClassName: nginx
+      app:
+        className: nginx
         annotations:
           nginx.ingress.kubernetes.io/configuration-snippet: |
             proxy_hide_header "x-webkit-csp";
@@ -47,20 +51,28 @@ spec:
           - host: &host bazarr.${CLUSTER_DOMAIN}
             paths:
               - path: /
+                service:
+                  identifier: app
+                  port: http
         tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *host
+          - secretName: letsencrypt-wildcard-cert-prod
+            hosts:
+              - *host
 
     persistence:
       config:
         enabled: true
-        type: pvc
+        type: persistentVolumeClaim
+        suffix: config # keep existing PVC name bazarr-config
         size: 1Gi
-        mountPath: /config
         storageClass: truenas-ssd-iscsi
+        accessMode: ReadWriteOnce
+        globalMounts:
+          - path: /config
 
       media:
         enabled: true
+        type: persistentVolumeClaim
         existingClaim: qbittorrent-download
-        mountPath: /downloads
+        globalMounts:
+          - path: /downloads
