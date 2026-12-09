@@ -38,15 +38,21 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: workspace
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.2@sha256:84ac357c1f538b352e020f423bec1595cee345edf5b0357d733d69657d78611b
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.3@sha256:21bbbfcb819e7a9b10fd5b8f5bfce1a6a73dc00c630a5191a9d684f0f0dc260d
+
+          # SSH sessions do not inherit this environment. ws-supervisor passes a fixed list of names to them
+          # (TG_*, WS_*, TA_WORKSPACE, TA_DOTFILES_REF, TA_GIT_*: see PASS_TO_SESSIONS in terracotta-army).
+          # Any other variable a shell needs: add its name to WS_SESSION_ENV below, no release required.
+          # Secret-looking names (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL) are refused there.
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
             - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
             - {name: TA_WORKSPACE, value: "1"} # chezmoi workspace mode (ta-workspace-pod 5.1)
-            - {name: TA_DOTFILES_REF, value: "ad9d0c605398419bda0adeb3ccfaff68819b8bab"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
+            - {name: TA_DOTFILES_REF, value: "a00687ca1e44ff25a35ba26af7daeeb5e4e84607"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
             - {name: TA_GIT_NAME, value: "ta-agent"} 
             - {name: TA_GIT_EMAIL, value: "ta@users.noreply.github.com"}
+            - {name: WS_SESSION_ENV, value: ""} # space-separated extra names to pass to SSH sessions
           ports:
             - {name: ssh, containerPort: 2222}
           readinessProbe:
