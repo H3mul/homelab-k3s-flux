@@ -14,13 +14,11 @@ spec:
         namespace: flux-system
   interval: 15m
   timeout: 5m
-  install:
-    crds: CreateReplace
-  upgrade:
-    crds: CreateReplace
   values:
     # Values:
-    # https://github.com/piraeusdatastore/helm-charts/blob/79c15f2317860baf58fa70d00ff355a631a77206/charts/snapshot-controller/values.yaml
+    # https://github.com/piraeusdatastore/helm-charts/blob/snapshot-controller-5.4.1/charts/snapshot-controller/values.yaml
+
+    keepCRDs: true
 
     controller:
       serviceMonitor:
