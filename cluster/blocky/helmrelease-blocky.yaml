@@ -59,10 +59,6 @@ spec:
                 - tcp-tls:1dot1dot1dot1.cloudflare-dns.com
                 - tcp-tls:dns.google
                 - tcp-tls:dns10.quad9.net
-            conditional:
-              mapping:
-                # $${CLUSTER_DOMAIN}: tcp+udp:${K8S_GATEWAY_IP}
-                # milkyway: tcp+udp:${OPNSENSE_ROUTER}
             clientLookup:
               upstream: tcp+udp:${OPNSENSE_ROUTER}
             blocking:
