@@ -45,6 +45,8 @@ spec:
             - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
             - {name: TA_WORKSPACE, value: "1"} # chezmoi workspace mode (ta-workspace-pod 5.1)
             - {name: TA_DOTFILES_REF, value: "ad9d0c605398419bda0adeb3ccfaff68819b8bab"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
+            - {name: TA_GIT_NAME, value: "ta-agent"} 
+            - {name: TA_GIT_EMAIL, value: "ta@users.noreply.github.com"}
           ports:
             - {name: ssh, containerPort: 2222}
           readinessProbe:
