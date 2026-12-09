@@ -2,7 +2,7 @@
 # token sitting in the workspace. Same image as the broker, `terracotta-general gate`. It holds the Pusher
 # key and the policy release only: no state volume, no operator sshd, no admin client secret. The workspace
 # reaches it on 8081 (CiliumNetworkPolicy `workspace`); the policy it enforces is the same
-# ta-policy release the broker follows (TG_POLICY_SOURCE=release), the last good one saved on the cache volume.
+# ta-policy release the broker holds (TG_POLICY_SOURCE=release, TG_POLICY_PIN), the last good one saved on the cache volume.
 # The cache is disposable (LRU of bare repos, 20 GiB cap): losing the volume costs a re-fetch per repo.
 # The gate's audit log (hash chain, own file) sits beside it: `kubectl exec` to read it.
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -48,6 +48,7 @@ spec:
               TZ: ${TIMEZONE}
               TG_POLICY_SOURCE: release
               TG_POLICY_REPO: ${TA_ADMIN}/ta-policy
+              TG_POLICY_PIN: "20261209.3" # hold this ta-policy release; a bump is a change here (remove the pin to follow latest)
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_GITHUB_APP_PUSHER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_PUSHER_PEM # the client id comes from the policy's github_apps.pusher
               TG_GATE_PORT: "8081"
