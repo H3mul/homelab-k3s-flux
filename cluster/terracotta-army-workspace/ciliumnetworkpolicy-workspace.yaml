@@ -2,7 +2,7 @@
 # freely (any port, any protocol) for deep web research, and nothing private. Allowed:
 #   in:  ssh (2222) from ${ROUTER_NET}; the LoadBalancer SNATs it to a node address, which Cilium sees as
 #        an entity, not as the CIDR, so both are listed
-#   out: DNS, the broker API (8080 only, never its sshd), the git gate (8081), the happier relay (its Service, port 3005), and every
+#   out: DNS, the broker API (8080 only, never its sshd), the git gate (8081), the happier and paseo relays (their Services), and every
 #        public address
 # Everything else is closed: the LAN and cluster ranges (no Kubernetes API, node, other namespace, NAS or
 # router), CGNAT, link-local and node metadata. See ta-threat-model R14 for what this gives up. TA owns no egress
@@ -55,6 +55,10 @@ spec:
         - k8sService: {serviceName: happier, namespace: happier}
       toPorts:
         - ports: [{port: "3005", protocol: TCP}] # the happier relay, selected by its Service (happier server add --server-url http://happier.happier.svc.cluster.local:3005 --public-server-url https://happier.${CLUSTER_DOMAIN})
+    - toServices:
+        - k8sService: {serviceName: paseo-relay, namespace: paseo}
+      toPorts:
+        - ports: [{port: "4000", protocol: TCP}] # the self-hosted paseo relay, outbound from the daemon (ta-v1-workflow 6.1)
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
