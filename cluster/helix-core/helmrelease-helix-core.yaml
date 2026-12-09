@@ -34,7 +34,7 @@ spec:
         controller: helix-core
         type: LoadBalancer
         annotations:
-          external-dns.alpha.kubernetes.io/hostname: p4.${CLUSTER_DOMAIN}
+          external-dns.kubernetes.io/hostname: p4.${CLUSTER_DOMAIN}
         ports:
           http:
             port: *port

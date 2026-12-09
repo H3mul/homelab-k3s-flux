@@ -34,7 +34,7 @@ spec:
 
       listdisc:
         annotations:
-          external-dns.alpha.kubernetes.io/hostname: syncthing-device.${CLUSTER_DOMAIN}
+          external-dns.kubernetes.io/hostname: syncthing-device.${CLUSTER_DOMAIN}
         enabled: true
         controller: main
         type: LoadBalancer

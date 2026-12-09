@@ -213,7 +213,7 @@ spec:
         hostPort:
         loadBalancerSourceRanges: []
         annotations:
-          external-dns.alpha.kubernetes.io/hostname: git-ssh.${CLUSTER_DOMAIN}
+          external-dns.kubernetes.io/hostname: git-ssh.${CLUSTER_DOMAIN}
 
 
     ## @section Ingress

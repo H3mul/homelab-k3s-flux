@@ -30,7 +30,7 @@ spec:
         controller: main
         type: LoadBalancer
         annotations:
-          external-dns.alpha.kubernetes.io/hostname: vector.${CLUSTER_DOMAIN}
+          external-dns.kubernetes.io/hostname: vector.${CLUSTER_DOMAIN}
         ports:
           talos-service-log-input:
             port: 5170

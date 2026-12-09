@@ -40,7 +40,7 @@ spec:
         controller: code-space
         type: LoadBalancer
         annotations:
-          external-dns.alpha.kubernetes.io/hostname: code.${CLUSTER_DOMAIN}
+          external-dns.kubernetes.io/hostname: code.${CLUSTER_DOMAIN}
         ports:
           ssh:
             port: 22
