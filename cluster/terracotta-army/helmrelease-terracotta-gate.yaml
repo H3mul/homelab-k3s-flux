@@ -52,7 +52,7 @@ spec:
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_GITHUB_APP_PUSHER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_PUSHER_PEM # the client id comes from the policy's github_apps.pusher
               TG_GITHUB_APP_PUSHER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_PUSHER_CLIENT_ID}}} # bootstrap: the gate fetches the policy release with the Pusher App, so the id cannot come from a release it has not fetched yet; the policy's github_apps.pusher.client_id wins once loaded
-              TG_GATE_PORT: "8081"
+              TG_GIT_GATE_PORT: "8081"
               TG_GATE_CACHE_DIR: /var/lib/terracotta-gate/cache
               TG_AUDIT_FILE: /var/lib/terracotta-gate/audit/audit.log
             probes:

@@ -46,6 +46,7 @@ spec:
           # Secret-looking names (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL) are refused there.
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
+            - {name: TG_GIT_GATE, value: "http://terracotta-gate:8081"} # git gate base URL: ws, the credential helper and the dotfiles pushInsteadOf rule read it
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
             - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
             - {name: TA_WORKSPACE, value: "1"} # chezmoi workspace mode (ta-workspace-pod 5.1)
