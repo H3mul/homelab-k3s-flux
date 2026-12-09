@@ -52,7 +52,8 @@ spec:
             - {name: TA_DOTFILES_REF, value: "a00687ca1e44ff25a35ba26af7daeeb5e4e84607"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
             - {name: TA_GIT_NAME, value: "ta-agent"} 
             - {name: TA_GIT_EMAIL, value: "ta@users.noreply.github.com"}
-            - {name: WS_SESSION_ENV, value: ""} # space-separated extra names to pass to SSH sessions
+            - {name: FOO_X, value: "foo"}
+            - {name: WS_SESSION_ENV, value: "FOO_X"} # space-separated extra names to pass to SSH sessions
           ports:
             - {name: ssh, containerPort: 2222}
           readinessProbe:
