@@ -299,7 +299,7 @@ spec:
         host: ""
         port: ""
       # The version of NATS Core used with OpenFaaS Pro and JetStream
-      image: nats:2.15.3@sha256:4b83414183aa5fb87cd164962c47eaffd214e84668dc4fa4f1d4c44a3e765ee8
+      image: nats:2.15.3@sha256:6de28a10aa577754e6075e0471b4c9c700d62effc23ad62574f7302646210493
       enableMonitoring: false
       metrics:
         # Should stay off by default because the exporter is not multi-arch (yet)
