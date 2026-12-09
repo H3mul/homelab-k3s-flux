@@ -16,14 +16,18 @@ spec:
   timeout: 5m
   releaseName: bazarr
   values:
-    image:
-      repository: linuxserver/bazarr
-      tag: 1.6.2@sha256:77e30b8d0b2c2c5e23b011bb14b37ca590f17627bf2f0b4852323a3e6acd3ec6
-
-    env:
-      PUID: ${FILESHARE_USER_ID}
-      PGID: ${FILESHARE_GROUP_ID}
-      TZ: ${TIMEZONE}
+    controllers:
+      bazarr:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: linuxserver/bazarr
+              tag: 1.6.2@sha256:77e30b8d0b2c2c5e23b011bb14b37ca590f17627bf2f0b4852323a3e6acd3ec6
+            env:
+              PUID: ${FILESHARE_USER_ID}
+              PGID: ${FILESHARE_GROUP_ID}
+              TZ: ${TIMEZONE}
 
     service:
       app:
@@ -58,9 +62,9 @@ spec:
     persistence:
       config:
         enabled: true
-        type: pvc
+        type: persistentVolumeClaim
+        suffix: config # keep existing PVC name bazarr-config
         size: 1Gi
-        mountPath: /config
         storageClass: truenas-ssd-iscsi
         accessMode: ReadWriteOnce
         globalMounts:
