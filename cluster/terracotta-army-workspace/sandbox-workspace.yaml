@@ -39,6 +39,8 @@ spec:
       containers:
         - name: workspace
           image: ghcr.io/h3mul/terracotta-workspace:v0.2.2@sha256:84ac357c1f538b352e020f423bec1595cee345edf5b0357d733d69657d78611b
+
+          # Note: envs also need to be added to the terracotta-army ws-supervisor passthrough list
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
