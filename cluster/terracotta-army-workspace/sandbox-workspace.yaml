@@ -36,6 +36,20 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        # An emptyDir comes up 2777 root:agent (fsGroup adds setgid, no sticky bit) and claude-mem refuses a world-writable
+        # /tmp without it. The agent is not the owner, so it cannot chmod; this runs once, as root, and does only that.
+        - name: tmp-sticky
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.3@sha256:21bbbfcb819e7a9b10fd5b8f5bfce1a6a73dc00c630a5191a9d684f0f0dc260d
+          command: [chmod, "1777", /tmp]
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
       containers:
         - name: workspace
           image: ghcr.io/h3mul/terracotta-workspace:v0.2.3@sha256:21bbbfcb819e7a9b10fd5b8f5bfce1a6a73dc00c630a5191a9d684f0f0dc260d
@@ -46,10 +60,11 @@ spec:
           # Secret-looking names (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL) are refused there.
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
+            - {name: TG_GIT_GATE, value: "http://terracotta-gate:8081"} # git gate base URL: ws, the credential helper and the dotfiles pushInsteadOf rule read it
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
             - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
             - {name: TA_WORKSPACE, value: "1"} # chezmoi workspace mode (ta-workspace-pod 5.1)
-            - {name: TA_DOTFILES_REF, value: "a00687ca1e44ff25a35ba26af7daeeb5e4e84607"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
+            - {name: TA_DOTFILES_REF, value: "3636e80f273f9d5a96e6b8f7f306d8373df8475d"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
             - {name: TA_GIT_NAME, value: "ta-agent"} 
             - {name: TA_GIT_EMAIL, value: "ta@users.noreply.github.com"}
             - {name: TA_MEM_SYNC, value: "1"} # ws-supervisor runs mem-sync import and export on a loop (no cron in the pod)
