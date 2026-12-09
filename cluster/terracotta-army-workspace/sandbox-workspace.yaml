@@ -36,6 +36,20 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        # An emptyDir comes up 2777 root:agent (fsGroup adds setgid, no sticky bit) and claude-mem refuses a world-writable
+        # /tmp without it. The agent is not the owner, so it cannot chmod; this runs once, as root, and does only that.
+        - name: tmp-sticky
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.3@sha256:21bbbfcb819e7a9b10fd5b8f5bfce1a6a73dc00c630a5191a9d684f0f0dc260d
+          command: [chmod, "1777", /tmp]
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
       containers:
         - name: workspace
           image: ghcr.io/h3mul/terracotta-workspace:v0.2.3@sha256:21bbbfcb819e7a9b10fd5b8f5bfce1a6a73dc00c630a5191a9d684f0f0dc260d
