@@ -1,8 +1,8 @@
 # The git gate (ta-git-gate, v0.2.0): private repos without rulesets push through it instead of the Pusher
 # token sitting in the workspace. Same image as the broker, `terracotta-general gate`. It holds the Pusher
-# key and the policy file only: no state volume, no operator sshd, no admin client secret. The workspace
-# reaches it on 8081 (CiliumNetworkPolicy `workspace`); the broker policy it enforces is the same
-# `terracotta-general-policy` ConfigMap (ta-policy-deploy), re-read on change.
+# key and the policy release only: no state volume, no operator sshd, no admin client secret. The workspace
+# reaches it on 8081 (CiliumNetworkPolicy `workspace`); the policy it enforces is the same
+# ta-policy release the broker follows (TG_POLICY_SOURCE=release), the last good one saved on the cache volume.
 # The cache is disposable (LRU of bare repos, 20 GiB cap): losing the volume costs a re-fetch per repo.
 # The gate's audit log (hash chain, own file) sits beside it: `kubectl exec` to read it.
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -46,7 +46,8 @@ spec:
             args: [gate]
             env:
               TZ: ${TIMEZONE}
-              TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml
+              TG_POLICY_SOURCE: release
+              TG_POLICY_REPO: ${TA_ADMIN}/ta-policy
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_GITHUB_APP_PUSHER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_PUSHER_PEM # the client id comes from the policy's github_apps.pusher
               TG_GATE_PORT: "8081"
@@ -84,17 +85,11 @@ spec:
             gate:
               - {path: /var/lib/terracotta-gate/cache, subPath: cache}
               - {path: /var/lib/terracotta-gate/audit, subPath: audit}
+              - {path: /var/lib/terracotta-gate/policy, subPath: policy} # the last good policy release (TG_GATE_POLICY_STATE default)
       tmp:
         type: emptyDir
         globalMounts:
           - path: /tmp
-      policy:
-        type: configMap
-        name: terracotta-general-policy
-        advancedMounts:
-          terracotta-gate:
-            gate:
-              - {path: /etc/terracotta/policy, readOnly: true} # a directory, never subPath: subPath mounts do not update
       pusher-key: # only the Pusher PEM: the gate gets neither the Reader key nor the admin secret
         type: custom
         volumeSpec:

@@ -38,8 +38,8 @@ spec:
               tag: v0.2.2@sha256:719bf31753f807594d0a2701caf2bc11502c6ef42b4a92710cbcdf3c889e6674
             env:
               TZ: ${TIMEZONE}
-              TG_POLICY_PATH: /etc/terracotta/policy/broker.yaml
-              TG_POLICY_REPO: ${TA_ADMIN}/ta-policy # `ta repo-onboard` opens its policy PR here (file deploy/broker.yaml)
+              TG_POLICY_SOURCE: release # follows the latest ta-policy release (the last good one is saved under /var/lib/terracotta); TG_POLICY_PIN holds a tag
+              TG_POLICY_REPO: ${TA_ADMIN}/ta-policy # `ta repo-onboard` opens its policy PR here (a file under policy/)
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
               TG_GITHUB_APP_READER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_READER_CLIENT_ID}}}
@@ -109,13 +109,6 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
-      policy:
-        type: configMap
-        name: terracotta-general-policy
-        advancedMounts:
-          terracotta-general:
-            broker:
-              - {path: /etc/terracotta/policy, readOnly: true} # a directory, never subPath: subPath mounts do not update
       authorized-keys:
         type: configMap
         name: terracotta-general-authorized-keys
