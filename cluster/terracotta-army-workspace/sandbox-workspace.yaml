@@ -64,7 +64,7 @@ spec:
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
             - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
             - {name: TA_WORKSPACE, value: "1"} # chezmoi workspace mode (ta-workspace-pod 5.1)
-            - {name: TA_DOTFILES_REF, value: "a00687ca1e44ff25a35ba26af7daeeb5e4e84607"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
+            - {name: TA_DOTFILES_REF, value: "3636e80f273f9d5a96e6b8f7f306d8373df8475d"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
             - {name: TA_GIT_NAME, value: "ta-agent"} 
             - {name: TA_GIT_EMAIL, value: "ta@users.noreply.github.com"}
             - {name: TA_MEM_SYNC, value: "1"} # ws-supervisor runs mem-sync import and export on a loop (no cron in the pod)
