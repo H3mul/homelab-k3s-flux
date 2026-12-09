@@ -18,7 +18,7 @@ spec:
   values:
     image:
       repository: linuxserver/jackett
-      tag: 0.25.112@sha256:ee7c9a3391a395673b2c743b5799df5652a3f2f63d709933248138634e38cafd
+      tag: 0.25.118@sha256:ccd7ac3b60cca497f82470c6fce9a88907f11f984daea90d45f118ab16feb58c
 
     env:
       TZ: "${TIMEZONE}"
