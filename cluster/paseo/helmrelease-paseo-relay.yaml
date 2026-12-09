@@ -1,0 +1,101 @@
+# Self-hosted Paseo relay (ta-v1-workflow 6.1): the workspace daemon connects out to it, phones and browsers meet it
+# there, the session is end-to-end encrypted (Noise NK), so the relay sees only IPs, timing and sizes. It keeps no
+# state worth a volume or a backup: sessions and homes live in memory and rebuild when the daemon reconnects.
+# Upstream publishes no releases: pin the image by digest and move it by hand (getpaseo/paseo-relay, `latest` and sha-* tags).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: paseo-relay
+  namespace: paseo
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.0.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  timeout: 5m
+  releaseName: paseo-relay
+  values:
+    controllers:
+      paseo-relay:
+        replicas: 1 # one node: no BEAM clustering (PASEO_RELAY_CLUSTER_* unset)
+        pod:
+          securityContext:
+            runAsNonRoot: true # the image sets no USER
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+        containers:
+          app:
+            image:
+              repository: ghcr.io/getpaseo/paseo-relay
+              tag: sha-74de39d0498525436fababc49868ddebac6f8d2e@sha256:36820d87bb62c27b1ea64094c40731ca1d6edbf67be602ca7e0de14dca0abb0a
+            env:
+              TZ: ${TIMEZONE}
+              PASEO_RELAY_HOST: 0.0.0.0
+              PASEO_RELAY_PORT: "4000"
+              HOME: /tmp # the image sets HOME=/app, which this uid cannot write
+              RELEASE_TMP: /tmp
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true # first thing to relax if the release refuses to boot (it writes under RELEASE_TMP, mounted below)
+              capabilities: {drop: [ALL]}
+            resources:
+              requests: {cpu: 50m, memory: 128Mi}
+              limits: {memory: 512Mi} # the relay's OOM guard reads this cgroup limit and sheds sockets before the kernel kills it
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 4000}
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /ready, port: 4000}
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 4000}
+                  failureThreshold: 30
+                  periodSeconds: 5
+
+    service:
+      main:
+        controller: paseo-relay
+        ports:
+          http:
+            port: 4000
+
+    ingress:
+      app:
+        enabled: true
+        className: nginx
+        annotations:
+          # long-lived websocket sessions
+          nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+          nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+        hosts:
+          - host: &host paseo-relay.${CLUSTER_DOMAIN}
+            paths:
+              - path: /
+                pathType: Prefix
+                service:
+                  identifier: main
+                  port: http
+        tls:
+        - secretName: letsencrypt-wildcard-cert-prod
+          hosts:
+          - *host
+
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
