@@ -19,7 +19,7 @@ spec:
     service:
       type: LoadBalancer
       annotations:
-        external-dns.alpha.kubernetes.io/hostname: graphite.${CLUSTER_DOMAIN}
+        external-dns.kubernetes.io/hostname: graphite.${CLUSTER_DOMAIN}
     persistence:
       enabled: true
       size: 20Gi

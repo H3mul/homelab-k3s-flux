@@ -4,7 +4,7 @@ metadata:
   name: mysql-main
   namespace: mysql-operator
   annotations:
-    external-dns.alpha.kubernetes.io/hostname: mysql.${CLUSTER_DOMAIN}
+    external-dns.kubernetes.io/hostname: mysql.${CLUSTER_DOMAIN}
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
