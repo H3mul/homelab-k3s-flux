@@ -42,7 +42,7 @@ spec:
           gate:
             image:
               repository: ghcr.io/h3mul/terracotta-general
-              tag: v0.2.0@sha256:684659d330356acae238933626a84fa1232250f49009242a43c72cce7725b204
+              tag: v0.2.1@sha256:607478a0d9a704c22bdd0bc561c8ef358b8a574f3429c8a6082a1d27dd531ffa
             args: [gate]
             env:
               TZ: ${TIMEZONE}

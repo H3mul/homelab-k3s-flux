@@ -38,11 +38,13 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: workspace
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.0@sha256:f68ce512f9abbf47cf5f4022119d463ff27a4872862b01b9f6a20cb16aba672d
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.1@sha256:e50b18158f11751d97615101439a6074113c47103d9eb97d62656fddb83fb010
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
             - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
+            - {name: TA_WORKSPACE, value: "1"} # chezmoi workspace mode (ta-workspace-pod 5.1)
+            - {name: TA_DOTFILES_REF, value: "ad9d0c605398419bda0adeb3ccfaff68819b8bab"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
           ports:
             - {name: ssh, containerPort: 2222}
           readinessProbe:
