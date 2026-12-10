@@ -49,6 +49,10 @@ spec:
               externalTrafficPolicy: Cluster
 
   instances: 1
+  postgresql:
+    parameters:
+      max_connections: "200" # default 100 was exhausted by the apps sharing this cluster (dossier migrations failed)
+
   imageName: ghcr.io/cloudnative-pg/postgresql:15.2
   primaryUpdateStrategy: unsupervised
 
