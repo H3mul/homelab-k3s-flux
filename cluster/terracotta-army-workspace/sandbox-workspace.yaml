@@ -40,7 +40,7 @@ spec:
         # An emptyDir comes up 2777 root:agent (fsGroup adds setgid, no sticky bit) and claude-mem refuses a world-writable
         # /tmp without it. The agent is not the owner, so it cannot chmod; this runs once, as root, and does only that.
         - name: tmp-sticky
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.4@sha256:b2639b94d4fdb09a508e471d548442f783b7f3b61f4b93e8944a9fe3dc0ec9ef
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.5@sha256:c975b4579253ed4cc4d4f0c3466a02c0bdb2e326da2d7be81f388d691fa24305
           command: [chmod, "1777", /tmp]
           securityContext:
             runAsUser: 0
@@ -52,7 +52,7 @@ spec:
             - {name: tmp, mountPath: /tmp}
       containers:
         - name: workspace
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.4@sha256:b2639b94d4fdb09a508e471d548442f783b7f3b61f4b93e8944a9fe3dc0ec9ef
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.5@sha256:c975b4579253ed4cc4d4f0c3466a02c0bdb2e326da2d7be81f388d691fa24305
 
           # SSH sessions do not inherit this environment. ws-supervisor passes a fixed list of names to them
           # (TG_*, WS_*, TA_WORKSPACE, TA_DOTFILES_REF, TA_GIT_*: see PASS_TO_SESSIONS in terracotta-army).
@@ -61,12 +61,13 @@ spec:
           env:
             - {name: TG_BROKER, value: "http://terracotta-general:8080"}
             - {name: TG_GIT_GATE, value: "http://terracotta-gate:8081"} # git gate base URL: ws, the credential helper and the dotfiles pushInsteadOf rule read it
+            - {name: WS_POLICY_REPO, value: "${TA_ADMIN}/ta-policy"} # where `ws tool request` files WorkspaceTool pull requests (a push-enabled member of the policy)
             - {name: TG_TOKEN_FILE, value: /run/identity/token}
             - {name: WS_GITHUB_USERS, value: "${TA_ADMIN}"} # their GitHub SSH keys may log in (`ws keys refresh`)
             - {name: TA_WORKSPACE, value: "1"} # chezmoi workspace mode (ta-workspace-pod 5.1)
             - {name: TA_DOTFILES_REF, value: "3636e80f273f9d5a96e6b8f7f306d8373df8475d"} # h3mul/dotfiles commit applied by `ws home sync`; a bump is a change here
-            - {name: TA_GIT_NAME, value: "ta-agent"} 
-            - {name: TA_GIT_EMAIL, value: "ta@users.noreply.github.com"}
+            - {name: TA_GIT_NAME, value: "terracotta-agent[bot]"} 
+            - {name: TA_GIT_EMAIL, value: "terracotta-agent[bot]@https://github.com"}
             - {name: TA_MEM_SYNC, value: "1"} # ws-supervisor runs mem-sync import and export on a loop (no cron in the pod)
             # Paseo (ta-v1-workflow 6.2): the daemon reaches the self-hosted relay by its Service; the pairing link carries the
             # public (ingress) endpoint. The CLI in an SSH session needs the same names to build an offer (WS_SESSION_ENV).

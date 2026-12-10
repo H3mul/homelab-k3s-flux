@@ -42,15 +42,15 @@ spec:
           gate:
             image:
               repository: ghcr.io/h3mul/terracotta-general
-              tag: v0.2.4@sha256:f5d4534d6b92c03712e02fecc210f00c17e2e4a8e711a6323ecf6646c3a79ae7
+              tag: v0.2.5@sha256:ec3b2a1aa7f4ed5fe3ade25eb5993df1ea39becc8492fdff580a0d631ffbd3fd
             args: [gate]
             env:
               TZ: ${TIMEZONE}
               TG_POLICY_SOURCE: release
               TG_POLICY_REPO: ${TA_ADMIN}/ta-policy
-              TG_POLICY_PIN: "20261209.3" # hold this ta-policy release; a bump is a change here (remove the pin to follow latest)
+              TG_POLICY_PIN: "20261210.4" # hold this ta-policy release; a bump is a change here (remove the pin to follow latest)
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
-              TG_GITHUB_APP_PUSHER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_PUSHER_PEM # the client id comes from the policy's github_apps.pusher
+              TG_GITHUB_APP_PUSHER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_PUSHER_PEM # the client id is the env below (no longer in the policy since v0.2.5)
               TG_GITHUB_APP_PUSHER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_PUSHER_CLIENT_ID}}} # bootstrap: the gate fetches the policy release with the Pusher App, so the id cannot come from a release it has not fetched yet; the policy's github_apps.pusher.client_id wins once loaded
               TG_GIT_GATE_PORT: "8081"
               TG_GATE_CACHE_DIR: /var/lib/terracotta-gate/cache

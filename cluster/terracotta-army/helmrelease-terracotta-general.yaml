@@ -35,12 +35,12 @@ spec:
           broker:
             image: &image
               repository: ghcr.io/h3mul/terracotta-general
-              tag: v0.2.4@sha256:f5d4534d6b92c03712e02fecc210f00c17e2e4a8e711a6323ecf6646c3a79ae7
+              tag: v0.2.5@sha256:ec3b2a1aa7f4ed5fe3ade25eb5993df1ea39becc8492fdff580a0d631ffbd3fd
             env:
               TZ: ${TIMEZONE}
               TG_POLICY_SOURCE: release # the last good release is saved under /var/lib/terracotta; TG_POLICY_PIN below holds one tag
               TG_POLICY_REPO: ${TA_ADMIN}/ta-policy # `ta repo-onboard` opens its policy PR here (a file under policy/)
-              TG_POLICY_PIN: "20261209.3" # hold this ta-policy release; a bump is a change here (remove the pin to follow latest)
+              TG_POLICY_PIN: "20261210.4" # hold this ta-policy release; a bump is a change here (remove the pin to follow latest)
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
               TG_GITHUB_APP_READER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_READER_CLIENT_ID}}}
