@@ -73,7 +73,7 @@ spec:
             - {name: PASEO_RELAY_ENABLED, value: "true"}
             - {name: PASEO_RELAY_ENDPOINT, value: "paseo-relay.paseo.svc.cluster.local:4000"}
             - {name: PASEO_RELAY_USE_TLS, value: "false"}
-            - {name: PASEO_RELAY_PUBLIC_ENDPOINT, value: "paseo-relay.${CLUSTER_DOMAIN}:443"}
+            - {name: PASEO_RELAY_PUBLIC_ENDPOINT, value: "paseo.${CLUSTER_DOMAIN}:443"}
             - {name: PASEO_RELAY_PUBLIC_USE_TLS, value: "true"}
             - {name: WS_SESSION_ENV, value: "PASEO_RELAY_ENABLED PASEO_RELAY_ENDPOINT PASEO_RELAY_USE_TLS PASEO_RELAY_PUBLIC_ENDPOINT PASEO_RELAY_PUBLIC_USE_TLS"} # space-separated extra names to pass to SSH sessions
           ports:
