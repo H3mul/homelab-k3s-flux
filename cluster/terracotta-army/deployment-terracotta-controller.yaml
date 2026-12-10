@@ -32,7 +32,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: controller
-          image: ghcr.io/h3mul/terracotta-controller:v0.2.3@sha256:644d7f0f291da39e3dafbcc3021c023a8600a558472209765004e1587840b1ea
+          image: ghcr.io/h3mul/terracotta-controller:v0.2.4@sha256:41297f039f0e6b488202220862996cb5daa74feb8e4b8d79fc25e88db880182f
           env:
             - {name: TZ, value: "${TIMEZONE}"}
             - {name: TC_BROKER, value: "http://terracotta-general:8080"}
