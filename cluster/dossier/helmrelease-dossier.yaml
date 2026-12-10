@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/aientech/dossier
-              tag: latest # shortcut: unpinned, pin tag@digest so renovate can bump it
+              tag: v1.15.3@sha256:97a34f70ffba1abc2a3282f83090e9b7b5e8b1e1fc13100fa59eb6e45800dbbc
             env:
               TZ: ${TIMEZONE}
               DOSSIER_PUBLIC_URL: https://dossier.${CLUSTER_DOMAIN}
