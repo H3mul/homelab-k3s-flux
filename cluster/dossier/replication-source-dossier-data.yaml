@@ -1,0 +1,23 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: b2-dossier-data
+  namespace: dossier
+spec:
+  sourcePVC: dossier
+  trigger:
+    schedule: 30 3 * * 0
+  restic:
+    repository: b2-dossier-data-restic
+
+    copyMethod: Snapshot
+    volumeSnapshotClassName: truenas-ssd-iscsi
+    storageClassName: truenas-ssd-iscsi
+
+    pruneIntervalDays: 10
+    cacheCapacity: 1Gi
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 6
+      within: 3d
