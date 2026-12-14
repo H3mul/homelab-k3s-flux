@@ -42,8 +42,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/typetype-video/typetype-server
-              tag: 1.22.0@sha256:6a98056bcc46f61b56bc5365e3e0cf8817f75eaf9642aa8e9aa42d686a64c16c
+              repository: ghcr.io/typetype-video/typetype-server-go
+              tag: 1.23.0@sha256:0ae7573a027cbe74043d4e1a6ccad7eca91bb894a90bf2afd745ac6e0a2687e1
             env:
               ALLOWED_ORIGINS: https://typetype.${CLUSTER_DOMAIN}
               AUTH_SESSION_TTL_DAYS: "30"
