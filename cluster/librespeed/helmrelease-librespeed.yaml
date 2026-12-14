@@ -22,7 +22,7 @@ spec:
           main:
             image:
               repository: linuxserver/librespeed
-              tag: 6.3.2@sha256:6785d114df3659c5ed4b8f6d4ad8d9e62652d09805a6d2b369196480b0489c9b
+              tag: 6.3.2@sha256:6ff77dd4cc8cacc098fee686fcf3aeeb73fac5a701d51a0e992ff55e23f626fb
             env:
               TZ: "${TIMEZONE}"
               PUID: 1000
