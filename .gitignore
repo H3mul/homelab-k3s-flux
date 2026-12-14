@@ -8,3 +8,4 @@ secret-*.yaml
 !*secret-unsealed*.yaml
 !*.sops.yaml
 provision/kustomizations/**/charts
+**/backup/**
