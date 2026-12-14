@@ -82,6 +82,12 @@ spec:
             secureJsonData:
               password: "$__env{BRAINLESS_DB_PASSWORD}"
 
+    # Loads ConfigMaps labelled grafana_dashboard (cluster/grafana/dashboards/)
+    sidecar:
+      dashboards:
+        enabled: true
+        label: grafana_dashboard
+
     dashboardProviders:
       dashboardproviders.yaml:
         apiVersion: 1
