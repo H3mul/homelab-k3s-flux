@@ -140,7 +140,7 @@ spec:
     #  
     # Enable automatically when nats.queueMode is set to "jetstream"
     jetstreamQueueWorker:
-      image: ghcr.io/openfaasltd/jetstream-queue-worker:0.5.11@sha256:d68d5073219be1a98e4c4c3b10846bc27dc8f1a6032d2029bf01973609f48cb7
+      image: ghcr.io/openfaasltd/jetstream-queue-worker:0.5.12@sha256:6265621884b70c9849f6ce1c5d660665ff584ac895fa5d9fbc26e68474e1a917
       durableName: "faas-workers"
       # Configure the max waiting pulls for the queue-worker JetStream consumer. 
       # The value should be at least max_inflight * replicas.
