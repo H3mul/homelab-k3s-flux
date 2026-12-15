@@ -72,7 +72,7 @@ spec:
         failureThreshold: 3
 
     gatewayPro:
-      image: ghcr.io/openfaasltd/gateway:0.5.25@sha256:608d42094e8d10221f01a8e9260599e9b5b846041c6063261af4f3a122a12518
+      image: ghcr.io/openfaasltd/gateway:0.5.26@sha256:fb8b5494547879ab7aca4f17eb4834f5834b449beab8b16a2223a9f0e082c8a0
 
     gateway:
       image: ghcr.io/openfaas/gateway:0.27.14@sha256:ee0eaecc490cd70335813acd07eb4926e91099cc49f29c4235e5482680b2a6c1
