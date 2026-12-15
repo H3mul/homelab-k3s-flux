@@ -196,7 +196,7 @@ spec:
     ## Advanced auto-scaler for scaling functions on RPS, CPU and in-flight requests
     ## Includes: scale to zero
     autoscaler:
-      image: ghcr.io/openfaasltd/autoscaler:0.3.32@sha256:57e1964edb7d7bfe6785c97731fa3c70817e405cf4d635c28fc618f0102b4095
+      image: ghcr.io/openfaasltd/autoscaler:0.3.33@sha256:e98a1dc0ab4b690f0f7f8e80d24a4f7380971fed8fb3a9c995782539eeb11958
       replicas: 1
       enabled: true
       resources:
