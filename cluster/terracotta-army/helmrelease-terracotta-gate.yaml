@@ -1,8 +1,10 @@
 # The git gate (ta-git-gate, v0.2.0): private repos without rulesets push through it instead of the Pusher
 # token sitting in the workspace. Same image as the broker, `terracotta-general gate`. It holds the Pusher
-# key and the policy release only: no state volume, no operator sshd, no admin client secret. The workspace
-# reaches it on 8081 (CiliumNetworkPolicy `workspace`); the policy it enforces is the same
-# ta-policy release the broker holds (TG_POLICY_SOURCE=release, TG_POLICY_PIN), the last good one saved on the cache volume.
+# key only: no state volume, no operator sshd, no admin client secret. The workspace
+# reaches it on 8081 (CiliumNetworkPolicy `workspace`); since v0.2.6 the policy it enforces comes from the broker
+# (TG_BROKER, GET /s/v1/policy with a projected token below): one release pin, on the broker. The last good policy is saved on the
+# cache volume, so a restart with the broker down still serves; a cold gate with no broker refuses every push ("policy unavailable").
+# It reports its push counters to the broker with the same token.
 # The cache is disposable (LRU of bare repos, 20 GiB cap): losing the volume costs a re-fetch per repo.
 # The gate's audit log (hash chain, own file) sits beside it: `kubectl exec` to read it.
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -46,12 +48,10 @@ spec:
             args: [gate]
             env:
               TZ: ${TIMEZONE}
-              TG_POLICY_SOURCE: release
-              TG_POLICY_REPO: ${TA_ADMIN}/ta-policy
-              TG_POLICY_PIN: "20261210.4" # hold this ta-policy release; a bump is a change here (remove the pin to follow latest)
+              TG_BROKER: http://terracotta-general:8080 # the policy comes from here (and the push counters go here), with the projected token mounted below
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_GITHUB_APP_PUSHER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_PUSHER_PEM # the client id is the env below (no longer in the policy since v0.2.5)
-              TG_GITHUB_APP_PUSHER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_PUSHER_CLIENT_ID}}} # bootstrap: the gate fetches the policy release with the Pusher App, so the id cannot come from a release it has not fetched yet; the policy's github_apps.pusher.client_id wins once loaded
+              TG_GITHUB_APP_PUSHER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_PUSHER_CLIENT_ID}}} # GitHub Apps are not policy: the id is deployment config
               TG_GIT_GATE_PORT: "8081"
               TG_GATE_CACHE_DIR: /var/lib/terracotta-gate/cache
               TG_AUDIT_FILE: /var/lib/terracotta-gate/audit/audit.log
@@ -92,6 +92,16 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
+      broker-token: # projected, audience-bound, short-lived: the gate's credential at the broker (TG_BROKER_TOKEN_PATH default)
+        type: custom
+        volumeSpec:
+          projected:
+            sources:
+              - serviceAccountToken: {audience: terracotta-general, expirationSeconds: 3600, path: broker-token}
+        advancedMounts:
+          terracotta-gate:
+            gate:
+              - {path: /var/run/secrets/terracotta, readOnly: true}
       pusher-key: # only the Pusher PEM: the gate gets neither the Reader key nor the admin secret
         type: custom
         volumeSpec:

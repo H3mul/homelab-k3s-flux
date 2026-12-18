@@ -1,5 +1,5 @@
 # The gate (8081) is reachable only from the workspace pod. Egress: DNS, the Kubernetes API (TokenReview,
-# see the Cilium policy beside it) and GitHub over HTTPS (git fetch and push, the Pusher token mint, the PR call).
+# see the Cilium policy beside it), the broker (policy in, push counters out) and GitHub over HTTPS (git fetch and push, the Pusher token mint, the PR call).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -24,6 +24,12 @@ spec:
       ports:
         - {port: 53, protocol: UDP}
         - {port: 53, protocol: TCP}
+    - to: # the broker: GET /s/v1/policy and POST /s/v1/report
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: terracotta-general
+      ports:
+        - {port: 8080, protocol: TCP}
     - to:
         - ipBlock: {cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]}
       ports:

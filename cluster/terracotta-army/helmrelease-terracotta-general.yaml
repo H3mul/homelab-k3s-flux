@@ -40,9 +40,10 @@ spec:
               TZ: ${TIMEZONE}
               TG_POLICY_SOURCE: release # the last good release is saved under /var/lib/terracotta; TG_POLICY_PIN below holds one tag
               TG_POLICY_REPO: ${TA_ADMIN}/ta-policy # `ta repo-onboard` opens its policy PR here (a file under policy/)
-              TG_POLICY_PIN: "20261210.4" # hold this ta-policy release; a bump is a change here (remove the pin to follow latest)
+              TG_POLICY_PIN: "20261212.6" # hold this ta-policy release (raised push limits: openspec 120 a day, 300 in all); a bump is a change here (remove the pin to follow latest). The gate has no pin: it follows this broker (v0.2.6)
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
+              TG_GATE_IDENTITY: system:serviceaccount:terracotta-army:terracotta-gate # /s/v1: the gate takes its policy here and reports its push counters
               TG_GITHUB_APP_READER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_READER_CLIENT_ID}}}
               TG_GITHUB_APP_PUSHER_CLIENT_ID: {valueFrom: {secretKeyRef: {name: ta-gh-app-credentials, key: TG_GITHUB_APP_PUSHER_CLIENT_ID}}}
               TG_GITHUB_APP_PUSHER_KEY_PATH: /etc/terracotta/secrets/TG_GITHUB_APP_PUSHER_PEM # unattended pushes to ta/** on hardened repos
