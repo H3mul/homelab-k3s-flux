@@ -40,7 +40,7 @@ spec:
         # An emptyDir comes up 2777 root:agent (fsGroup adds setgid, no sticky bit) and claude-mem refuses a world-writable
         # /tmp without it. The agent is not the owner, so it cannot chmod; this runs once, as root, and does only that.
         - name: tmp-sticky
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.5@sha256:c975b4579253ed4cc4d4f0c3466a02c0bdb2e326da2d7be81f388d691fa24305
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.6@sha256:56932b1a35af88efdc701c9965d95102e78c0bbd885ae95fd00b6e61db2e3d6e
           command: [chmod, "1777", /tmp]
           securityContext:
             runAsUser: 0
@@ -52,10 +52,10 @@ spec:
             - {name: tmp, mountPath: /tmp}
       containers:
         - name: workspace
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.5@sha256:c975b4579253ed4cc4d4f0c3466a02c0bdb2e326da2d7be81f388d691fa24305
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.6@sha256:56932b1a35af88efdc701c9965d95102e78c0bbd885ae95fd00b6e61db2e3d6e
 
           # SSH sessions do not inherit this environment. ws-supervisor passes a fixed list of names to them
-          # (TG_*, WS_*, TA_WORKSPACE, TA_DOTFILES_REF, TA_GIT_*: see PASS_TO_SESSIONS in terracotta-army).
+          # (TG_*, WS_*, TA_WORKSPACE, TA_DOTFILES_REF: see PASS_TO_SESSIONS in terracotta-army; TA_GIT_* are no longer in it since v0.2.6).
           # Any other variable a shell needs: add its name to WS_SESSION_ENV below, no release required.
           # Secret-looking names (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL) are refused there.
           env:
@@ -76,15 +76,15 @@ spec:
             - {name: PASEO_RELAY_USE_TLS, value: "false"}
             - {name: PASEO_RELAY_PUBLIC_ENDPOINT, value: "paseo.${CLUSTER_DOMAIN}:443"}
             - {name: PASEO_RELAY_PUBLIC_USE_TLS, value: "true"}
-            - {name: WS_SESSION_ENV, value: "PASEO_RELAY_ENABLED PASEO_RELAY_ENDPOINT PASEO_RELAY_USE_TLS PASEO_RELAY_PUBLIC_ENDPOINT PASEO_RELAY_PUBLIC_USE_TLS"} # space-separated extra names to pass to SSH sessions
+            - {name: WS_SESSION_ENV, value: "PASEO_RELAY_ENABLED PASEO_RELAY_ENDPOINT PASEO_RELAY_USE_TLS PASEO_RELAY_PUBLIC_ENDPOINT PASEO_RELAY_PUBLIC_USE_TLS TA_GIT_NAME TA_GIT_EMAIL"} # TA_GIT_NAME and TA_GIT_EMAIL: `ws home sync` needs them in the session since v0.2.6 stopped passing them (ta-workspace-pod 7.17). Space-separated extra names to pass to SSH sessions
           ports:
             - {name: ssh, containerPort: 2222}
           readinessProbe:
             exec: {command: [ws-supervisor, --health]}
-            periodSeconds: 15
+            periodSeconds: 60 # the probe connects to sshd: every 15 s logged `Connection closed by <node>` (ta-v1-workflow 8.7)
           livenessProbe:
             exec: {command: [ws-supervisor, --health]}
-            periodSeconds: 30
+            periodSeconds: 60
             failureThreshold: 4
           resources:
             requests: {cpu: 500m, memory: 2Gi}
