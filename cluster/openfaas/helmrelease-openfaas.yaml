@@ -75,7 +75,7 @@ spec:
       image: ghcr.io/openfaasltd/gateway:0.5.26@sha256:fb8b5494547879ab7aca4f17eb4834f5834b449beab8b16a2223a9f0e082c8a0
 
     gateway:
-      image: ghcr.io/openfaas/gateway:0.27.14@sha256:ee0eaecc490cd70335813acd07eb4926e91099cc49f29c4235e5482680b2a6c1
+      image: ghcr.io/openfaas/gateway:0.27.15@sha256:f91ebb7d82017db729495f2e825c246bc9db93929a26bcaafb51380840f9d3b5
       readTimeout: "1m05s"
       writeTimeout: "1m05s"
       upstreamTimeout: "1m"  # Must be smaller than read/write_timeout
