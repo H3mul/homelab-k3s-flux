@@ -40,7 +40,7 @@ spec:
         # An emptyDir comes up 2777 root:agent (fsGroup adds setgid, no sticky bit) and claude-mem refuses a world-writable
         # /tmp without it. The agent is not the owner, so it cannot chmod; this runs once, as root, and does only that.
         - name: tmp-sticky
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.6@sha256:56932b1a35af88efdc701c9965d95102e78c0bbd885ae95fd00b6e61db2e3d6e
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.6@sha256:af3bd9364082fe734553ad59cace7bf6c0f270e8324513f66c20cc8523092ec0
           command: [chmod, "1777", /tmp]
           securityContext:
             runAsUser: 0
@@ -52,7 +52,7 @@ spec:
             - {name: tmp, mountPath: /tmp}
       containers:
         - name: workspace
-          image: ghcr.io/h3mul/terracotta-workspace:v0.2.6@sha256:56932b1a35af88efdc701c9965d95102e78c0bbd885ae95fd00b6e61db2e3d6e
+          image: ghcr.io/h3mul/terracotta-workspace:v0.2.6@sha256:af3bd9364082fe734553ad59cace7bf6c0f270e8324513f66c20cc8523092ec0
 
           # SSH sessions do not inherit this environment. ws-supervisor passes a fixed list of names to them
           # (TG_*, WS_*, TA_WORKSPACE, TA_DOTFILES_REF: see PASS_TO_SESSIONS in terracotta-army; TA_GIT_* are no longer in it since v0.2.6).
