@@ -39,6 +39,7 @@ spec:
             - {name: TC_TOKEN_PATH, value: /run/identity/token}
             - {name: TC_MM_URL, value: "http://mattermost.mattermost.svc:8065"}
             - {name: TC_MM_TOKEN_PATH, value: /run/secrets/mattermost/token}
+            - {name: TC_STATE_PATH, value: /var/lib/terracotta-controller/notices.json} # the notice post ids, so a restart does not post them again
             - name: TC_MM_CHANNEL
               valueFrom: {secretKeyRef: {name: ta-mattermost-bot-credentials, key: MM_BOT_HUMAN_APPROVAL_CHANNEL}}
           resources:
@@ -51,8 +52,11 @@ spec:
             - {name: identity, mountPath: /run/identity, readOnly: true}
             - {name: mattermost, mountPath: /run/secrets/mattermost, readOnly: true}
             - {name: tmp, mountPath: /tmp}
+            - {name: state, mountPath: /var/lib/terracotta-controller}
       volumes:
         - {name: tmp, emptyDir: {}}
+        - name: state
+          persistentVolumeClaim: {claimName: terracotta-controller-state}
         - name: identity
           projected:
             sources:

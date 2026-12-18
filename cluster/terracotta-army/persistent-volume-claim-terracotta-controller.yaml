@@ -1,0 +1,14 @@
+# The controller's notice post ids (TC_STATE_PATH, v0.2.6): so a restart edits or deletes the post it made instead of posting
+# again. Small and disposable: losing it costs duplicate notices once. Moves to Postgres with ta-general-hardening 8.3.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: terracotta-controller-state
+  namespace: terracotta-army
+spec:
+  resources:
+    requests:
+      storage: "200Mi"
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: truenas-ssd-iscsi
