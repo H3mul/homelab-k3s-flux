@@ -40,7 +40,7 @@ spec:
               TZ: ${TIMEZONE}
               TG_POLICY_SOURCE: release # the last good release is saved under /var/lib/terracotta; TG_POLICY_PIN below holds one tag
               TG_POLICY_REPO: ${TA_ADMIN}/ta-policy # `ta repo-onboard` opens its policy PR here (a file under policy/)
-              TG_POLICY_PIN: "20261212.6" # hold this ta-policy release (raised push limits: openspec 120 a day, 300 in all); a bump is a change here (remove the pin to follow latest). The gate has no pin: it follows this broker (v0.2.6)
+              TG_POLICY_PIN: "20261218.9" # hold this ta-policy release (raised push limits: openspec 120 a day, 300 in all); a bump is a change here (remove the pin to follow latest). The gate has no pin: it follows this broker (v0.2.6)
               TG_SANDBOX_IDENTITY: system:serviceaccount:terracotta-army:workspace
               TG_CONTROLLER_IDENTITY: system:serviceaccount:terracotta-army:terracotta-controller # read-only /c/v1/pending
               TG_GATE_IDENTITY: system:serviceaccount:terracotta-army:terracotta-gate # /s/v1: the gate takes its policy here and reports its push counters
