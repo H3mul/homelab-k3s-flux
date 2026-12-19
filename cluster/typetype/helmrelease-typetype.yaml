@@ -28,7 +28,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype
-              tag: 1.23.0@sha256:ac22f0c64298b472527ce98ac4b569b5eb0f5bb623233a171f7902264cc416f0
+              tag: 1.24.0@sha256:8ea68706c793d50e77a15478d8c2f272dddf7f2aa5449601bd76e8cd9fffd7f2
             env:
               TYPETYPE_SERVER_HOST: typetype-server.typetype.svc.cluster.local
               TYPETYPE_SERVER_PORT: "8080"
