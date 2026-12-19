@@ -78,7 +78,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-downloader
-              tag: 1.23.0@sha256:fb9f2ea3c0f8f5574ab57706b0298974d06e1b70c56cc1ce9df3d092e7accdfc
+              tag: 1.24.0@sha256:36fcfdd3e4fc6f98f61c7e0dda7b946210e9817d41b50c0e4129037d6d56fe29
             env:
               HTTP_PORT: "18093"
               PUBLIC_BASE_URL: /api/downloader
