@@ -135,7 +135,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-live
-              tag: 1.23.0@sha256:623a661656aafbd703fe76ead2bda3ed0c18df6ccb3679bc3d163e0bf7631911
+              tag: 1.24.0@sha256:a700d16d38bc9b9536fe65b89cdcb0d7e4fe89358fd419fad30ca64438d19205
             env:
               LIVE_SECRET_FILE: /run/typetype-secrets/twitch_service_secret
               LIVE_SIGNING_KEY_FILE: /run/typetype-secrets/twitch_signing_key
