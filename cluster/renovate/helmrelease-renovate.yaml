@@ -85,7 +85,7 @@ spec:
       # -- Image name to pull
       repository: renovatebot/renovate
       # -- Renovate image tag to pull
-      tag: 45.43.9@sha256:f3d7d44dd6a40893b79d349992df3579bafe74ef42369ca6b6b8e6f087e0013b
+      tag: 45.44.3@sha256:6b4e5bfceade905156a45d5d4ab131dfa6bf5704c7468c540e35384c6561cefd
       # -- "IfNotPresent" to pull the image if no image with the specified tag exists on the node, "Always" to always pull the image or "Never" to try and use pre-pulled images
       pullPolicy: IfNotPresent
 
