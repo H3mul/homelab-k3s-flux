@@ -23,7 +23,7 @@ spec:
             image:
               repository: ghost
               tag: 
-                6.85.0@sha256:12b67c62855840e5124dad5456572578287bfb85d3c3428ee924da0b055ff15f
+                6.85.0@sha256:dcde808eec117c9780bd6eb50152016088e78d02e113fbf5d5b75075b76e2555
             env:
               TZ: ${TIMEZONE}
               url: "https://ghost.${CLUSTER_DOMAIN}"
