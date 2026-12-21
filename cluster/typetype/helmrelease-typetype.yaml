@@ -43,7 +43,7 @@ spec:
           app:
             image:
               repository: ghcr.io/typetype-video/typetype-server-go
-              tag: 1.24.0@sha256:63e31fbd3fc221601f4b44f6a6285d71ff0d8d7a67941d70913d8320192186df
+              tag: 1.24.1@sha256:9263b8d99c5610f925c8c2c4d674aa4619e708a1aeb230e55be061552e7739c7
             env:
               ALLOWED_ORIGINS: https://typetype.${CLUSTER_DOMAIN}
               AUTH_SESSION_TTL_DAYS: "30"
