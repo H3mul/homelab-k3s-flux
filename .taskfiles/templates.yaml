@@ -125,17 +125,19 @@ tasks:
       - git ls-files -cmo --exclude-standard --deduplicate '{{.dir}}' | grep -v "{{.dir}}/[^/]*/" | grep -v /$ | grep -v "kustomization.yaml" | sed 's#{{.dir}}/##'  | sed 's/^/ - /' >> '{{.kustomization_file}}'
 
   k-disable:
-    desc: disable a kustomization from the bootstrap dir
+    desc: disable an app (Renovate ignores disabled/). Its namespace stays; moving that to disabled/namespaces deletes it and its volumes
     preconditions:
       - sh: "[ '{{.name}}' != '<no value>' ]"
         msg: "Variable .name is not set"
     cmds:
-      - mv bootstrap/kustomizations/*{{.name}}* disabled/kustomizations/
+      - mv bootstrap/kustomizations/kustomization-{{.name}}.yaml disabled/kustomizations/
+      - mv cluster/{{.name}} disabled/cluster/
 
   k-enable:
-    desc: enable a kustomization from the disabled dir
+    desc: enable an app from the disabled dir (move its namespace and helmrepository back too, if they are in disabled/)
     preconditions:
       - sh: "[ '{{.name}}' != '<no value>' ]"
         msg: "Variable .name is not set"
     cmds:
-      - mv disabled/kustomizations/*{{.name}}* bootstrap/kustomizations/
+      - mv disabled/kustomizations/kustomization-{{.name}}.yaml bootstrap/kustomizations/
+      - mv disabled/cluster/{{.name}} cluster/
