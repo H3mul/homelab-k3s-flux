@@ -35,7 +35,7 @@ spec:
           broker:
             image: &image
               repository: ghcr.io/h3mul/terracotta-general
-              tag: v0.2.6@sha256:87ebbce643b67df845d47670acbc3f15f45e40a7d6a63f93539e442bcb3debde
+              tag: v0.2.7@sha256:8430e2beee283ac8afc68a7a70c7dacf6e3ef947d111ae0712b93d4c85118a69
             env:
               TZ: ${TIMEZONE}
               TG_POLICY_SOURCE: release # the last good release is saved under /var/lib/terracotta; TG_POLICY_PIN below holds one tag
