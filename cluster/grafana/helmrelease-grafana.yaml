@@ -107,7 +107,7 @@ spec:
               value: Prometheus
               
         qbittorrent:
-          url: https://raw.githubusercontent.com/esanchezm/prometheus-qbittorrent-exporter/master/grafana/dashboard.json
+          url: https://raw.githubusercontent.com/esanchezm/prometheus-qbittorrent-exporter/71a7796179ce7c69c398877214b0902abae22a46/grafana/dashboard.json
           datasource:
             - name: DS_PROMETHEUS
               value: Prometheus
@@ -137,40 +137,42 @@ spec:
               value: Prometheus
               
         flux-cluster:
-          url: https://raw.githubusercontent.com/fluxcd/flux2/main/manifests/monitoring/monitoring-config/dashboards/cluster.json
+          url: https://raw.githubusercontent.com/fluxcd/flux2-monitoring-example/7ab65dc8b90f7a6751d88f18bbb4e1bee33bf334/monitoring/configs/dashboards/cluster.json
           datasource: Prometheus
           
         flux-control-plane:
-          url: https://raw.githubusercontent.com/fluxcd/flux2/main/manifests/monitoring/monitoring-config/dashboards/control-plane.json
+          url: https://raw.githubusercontent.com/fluxcd/flux2-monitoring-example/7ab65dc8b90f7a6751d88f18bbb4e1bee33bf334/monitoring/configs/dashboards/control-plane.json
           datasource: Prometheus
           
         kubernetes-api-server:
-          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-api-server.json
+          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/2437f16eeef78e1cdd6599c751c4fc2364931239/dashboards/k8s-system-api-server.json
           datasource: Prometheus
           
         kubernetes-coredns:
-          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-coredns.json
+          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/2437f16eeef78e1cdd6599c751c4fc2364931239/dashboards/k8s-system-coredns.json
           datasource: Prometheus
           
         kubernetes-global:
-          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-global.json
+          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/2437f16eeef78e1cdd6599c751c4fc2364931239/dashboards/k8s-views-global.json
           datasource: Prometheus
           
         kubernetes-namespaces:
-          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-namespaces.json
+          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/2437f16eeef78e1cdd6599c751c4fc2364931239/dashboards/k8s-views-namespaces.json
           datasource: Prometheus
           
         kubernetes-nodes:
-          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-nodes.json
+          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/2437f16eeef78e1cdd6599c751c4fc2364931239/dashboards/k8s-views-nodes.json
           datasource: Prometheus
           
         kubernetes-pods:
-          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-pods.json
+          url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/2437f16eeef78e1cdd6599c751c4fc2364931239/dashboards/k8s-views-pods.json
           datasource: Prometheus
           
         cloudnative-pg:
-          url: https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/main/docs/src/samples/monitoring/grafana-dashboard.json
-          datasource: Prometheus
+          url: https://raw.githubusercontent.com/cloudnative-pg/grafana-dashboards/01f62f5f8d88712323fafcdbf0a5e9ccde98b6c6/charts/cluster/grafana-dashboard.json
+          datasource:
+            - name: DS_EXPRESSION
+              value: __expr__
 
         seaweedfs:
           url: https://raw.githubusercontent.com/seaweedfs/seaweedfs-operator/7b49f8597793226c3d9876b02c273823e8edfe93/deploy/helm/dashboard/seaweedfs-grafana-dashboard.json
