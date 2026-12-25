@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 1.5.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -16,12 +16,27 @@ spec:
   timeout: 5m
   releaseName: netboot-xyz
   values:
-    image:
-      repository: ghcr.io/h3mul/netboot-xyz
-      tag: 3.0.3@sha256:0529ed3442e0de0cb78b709415dd5179489dbc95bb6feed35df8ba3a5b639fdf
+    controllers:
+      netboot-xyz:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/h3mul/netboot-xyz
+              tag: 3.0.3@sha256:0529ed3442e0de0cb78b709415dd5179489dbc95bb6feed35df8ba3a5b639fdf
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
 
     service:
       main:
+        controller: netboot-xyz
         ports:
           http:
             port: 80
@@ -29,12 +44,15 @@ spec:
     ingress:
       main:
         enabled: true
-        ingressClassName: nginx
+        className: nginx
         hosts:
         - host: &host "netboot.${CLUSTER_DOMAIN}"
           paths:
           - path: /
             pathType: Prefix
+            service:
+              identifier: main
+              port: http
         tls:
         - secretName: letsencrypt-wildcard-cert-prod
           hosts:

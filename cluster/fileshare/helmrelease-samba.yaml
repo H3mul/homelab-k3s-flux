@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 2.6.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -40,9 +40,6 @@ spec:
         type: LoadBalancer
         # externalTrafficPolicy: Local
         ports:
-          http:
-            enabled: false
-            primary: false
           nbt:
             primary: false
             port: 139

@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 2.6.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -28,6 +28,16 @@ spec:
               PUID: 1000
               PGID: 1000
               CUSTOM_RESULTS: false
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             resources:
               limits:
                 memory: 500Mi
@@ -53,7 +63,7 @@ spec:
             paths:
               - path: /
                 service:
-                  name: main
+                  identifier: main
                   port: http
         tls:
         - secretName: letsencrypt-wildcard-cert-prod

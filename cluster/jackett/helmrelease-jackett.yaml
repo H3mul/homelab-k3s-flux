@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 1.5.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -16,16 +16,31 @@ spec:
   timeout: 5m
   releaseName: jackett
   values:
-    image:
-      repository: linuxserver/jackett
-      tag: 0.25.267@sha256:f7837f07b1c571c623220a98fc51735262e2e7d06abede090ea2d5b121db6178
+    controllers:
+      jackett:
+        containers:
+          app:
+            image:
+              repository: linuxserver/jackett
+              tag: 0.25.267@sha256:f7837f07b1c571c623220a98fc51735262e2e7d06abede090ea2d5b121db6178
 
-    env:
-      TZ: "${TIMEZONE}"
-      AUTO_UPDATE: "false"
+            env:
+              TZ: "${TIMEZONE}"
+              AUTO_UPDATE: "false"
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
 
     service:
       main:
+        controller: jackett
         ports:
           http:
             port: 9117
@@ -33,7 +48,7 @@ spec:
     ingress:
       main:
         enabled: true
-        ingressClassName: nginx
+        className: nginx
         annotations:
           uptime-kuma.autodiscovery.probe.accepted-statuscodes: '["400-499"]'
           nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -48,6 +63,9 @@ spec:
           paths:
           - path: /
             pathType: Prefix
+            service:
+              identifier: main
+              port: http
         tls:
         - secretName: letsencrypt-wildcard-cert-prod
           hosts:
@@ -56,5 +74,6 @@ spec:
     persistence:
       config:
         enabled: true
-        mountPath: /config
         existingClaim: jackett-config
+        globalMounts:
+          - path: /config

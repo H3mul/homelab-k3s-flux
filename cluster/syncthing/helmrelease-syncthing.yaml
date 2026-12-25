@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 2.6.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -57,7 +57,7 @@ spec:
           paths:
             - path: /
               service:
-                name: main
+                identifier: main
                 port: http
         tls:
         - secretName: letsencrypt-wildcard-cert-prod
@@ -67,7 +67,9 @@ spec:
     persistence:
       config:
         enabled: true
+        suffix: config # keep existing PVC name syncthing-config
         size: 1Gi
+        accessMode: ReadWriteOnce
         type: persistentVolumeClaim
         globalMounts:
           - path: /var/syncthing/config

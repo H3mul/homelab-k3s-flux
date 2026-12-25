@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 1.5.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -16,90 +16,98 @@ spec:
   timeout: 5m
   releaseName: vikunja
   values:
-    initContainers:
-      init-db:
-        image: ghcr.io/home-operations/postgres-init:19.0.0@sha256:b49e2f1f373d932ab41614633ac89fa506e5d21bb13cc18d9c96ca026e51f502
-        imagePullPolicy: IfNotPresent
-        env:
-          - name: POSTGRES_HOST
-            value: postgres-cluster-rw.cloudnative-pg.svc.cluster.local
-          - name: POSTGRES_SUPER_USER
-            valueFrom:
-              secretKeyRef:
-                name: postgres-cluster-superuser
-                key: username
-          - name: POSTGRES_SUPER_PASS
-            valueFrom:
-              secretKeyRef:
-                name: postgres-cluster-superuser
-                key: password
-          - name: INIT_POSTGRES_DBNAME
-            valueFrom:
-              secretKeyRef:
-                name: vikunja-postgres-credentials
-                key: POSTGRES_DB
-          - name: INIT_POSTGRES_USER
-            valueFrom:
-              secretKeyRef:
-                name: vikunja-postgres-credentials
-                key: POSTGRES_USER
-          - name: INIT_POSTGRES_PASS
-            valueFrom:
-              secretKeyRef:
-                name: vikunja-postgres-credentials
-                key: POSTGRES_PASS
-
-    image:
-      repository: caddy
-      tag: 2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
-      pullPolicy: IfNotPresent
-    sidecars:
-      frontend:
-        image: vikunja/frontend:0.22.1@sha256:f0223d441997fe29c377d0b476dc4bb2fc091b44b9c24d76b1b88c213df520c5
-      api:
-        image: vikunja/api:0.22.1@sha256:c9415431e6235229302bb8f9ee6660b74c24859d1e8adbc4a3e25bd418604b57
-        env:
-          - name: VIKUNJA_SERVICE_TIMEZONE
-            value: ${TIMEZONE}
-          - name: VIKUNJA_DATABASE_TYPE
-            value: 'postgres'
-          - name: VIKUNJA_SERVICE_FRONTENDURL
-            value: https://vikunja.${CLUSTER_DOMAIN}
-          - name: VIKUNJA_DATABASE_USER
-            valueFrom:
-              secretKeyRef:
-                name: vikunja-postgres-credentials
-                key: POSTGRES_USER
-          - name: VIKUNJA_DATABASE_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: vikunja-postgres-credentials
-                key: POSTGRES_PASS
-          - name: VIKUNJA_DATABASE_DATABASE
-            valueFrom:
-              secretKeyRef:
-                name: vikunja-postgres-credentials
-                key: POSTGRES_DB
-          - name: VIKUNJA_DATABASE_HOST
-            value: postgres-cluster-rw.cloudnative-pg.svc.cluster.local
-        volumeMounts:
-          - name: files
-            mountPath: /app/vikunja/files
+    controllers:
+      vikunja:
+        initContainers:
+          init-db:
+            image:
+              repository: ghcr.io/home-operations/postgres-init
+              tag: 19.0.0@sha256:b49e2f1f373d932ab41614633ac89fa506e5d21bb13cc18d9c96ca026e51f502
+            env:
+              - name: POSTGRES_HOST
+                value: postgres-cluster-rw.cloudnative-pg.svc.cluster.local
+              - name: POSTGRES_SUPER_USER
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-cluster-superuser
+                    key: username
+              - name: POSTGRES_SUPER_PASS
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-cluster-superuser
+                    key: password
+              - name: INIT_POSTGRES_DBNAME
+                valueFrom:
+                  secretKeyRef:
+                    name: vikunja-postgres-credentials
+                    key: POSTGRES_DB
+              - name: INIT_POSTGRES_USER
+                valueFrom:
+                  secretKeyRef:
+                    name: vikunja-postgres-credentials
+                    key: POSTGRES_USER
+              - name: INIT_POSTGRES_PASS
+                valueFrom:
+                  secretKeyRef:
+                    name: vikunja-postgres-credentials
+                    key: POSTGRES_PASS
+        containers:
+          app:
+            image:
+              repository: caddy
+              tag: 2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+              pullPolicy: IfNotPresent
+          frontend:
+            image:
+              repository: vikunja/frontend
+              tag: 0.22.1@sha256:f0223d441997fe29c377d0b476dc4bb2fc091b44b9c24d76b1b88c213df520c5
+          api:
+            image:
+              repository: vikunja/api
+              tag: 0.22.1@sha256:c9415431e6235229302bb8f9ee6660b74c24859d1e8adbc4a3e25bd418604b57
+            env:
+              - name: VIKUNJA_SERVICE_TIMEZONE
+                value: ${TIMEZONE}
+              - name: VIKUNJA_DATABASE_TYPE
+                value: 'postgres'
+              - name: VIKUNJA_SERVICE_FRONTENDURL
+                value: https://vikunja.${CLUSTER_DOMAIN}
+              - name: VIKUNJA_DATABASE_USER
+                valueFrom:
+                  secretKeyRef:
+                    name: vikunja-postgres-credentials
+                    key: POSTGRES_USER
+              - name: VIKUNJA_DATABASE_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: vikunja-postgres-credentials
+                    key: POSTGRES_PASS
+              - name: VIKUNJA_DATABASE_DATABASE
+                valueFrom:
+                  secretKeyRef:
+                    name: vikunja-postgres-credentials
+                    key: POSTGRES_DB
+              - name: VIKUNJA_DATABASE_HOST
+                value: postgres-cluster-rw.cloudnative-pg.svc.cluster.local
 
     service:
       main:
+        controller: vikunja
         ports:
           http:
             port: 8080
     ingress:
       main:
         enabled: true
-        ingressClassName: 'nginx'
+        className: 'nginx'
         hosts:
           - host: &host 'vikunja.${CLUSTER_DOMAIN}'
             paths:
               - path: /
                 pathType: Prefix
+                service:
+                  identifier: main
+                  port: http
         tls:
           - hosts:
               - *host
@@ -140,10 +148,16 @@ spec:
       files:
         enabled: true
         existingClaim: vikunja-files
-        mountpath: /app/vikunja/files
+        advancedMounts:
+          vikunja:
+            api:
+              - path: /app/vikunja/files
       caddy-config:
         enabled: true
-        name: vikunja-caddy-config
         type: configMap
-        mountPath: /etc/caddy/Caddyfile
-        subPath: Caddyfile
+        identifier: caddy-config
+        advancedMounts:
+          vikunja:
+            app:
+              - path: /etc/caddy/Caddyfile
+                subPath: Caddyfile

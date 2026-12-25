@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 1.5.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -16,27 +16,40 @@ spec:
   timeout: 5m
   releaseName: nanomq
   values:
-    image:
-      repository: emqx/nanomq
-      tag: 0.25.7@sha256:ed5a9bb892f58e59aa4e47a9932fb7e056f5ae57ba201414c793b8c961587784
+    controllers:
+      nanomq:
+        containers:
+          app:
+            image:
+              repository: emqx/nanomq
+              tag: 0.25.7@sha256:ed5a9bb892f58e59aa4e47a9932fb7e056f5ae57ba201414c793b8c961587784
 
-    env:
-      NANOMQ_BROKER_URL: "nmq-tcp://0.0.0.0:1883"
-      NANOMQ_TLS_ENABLE: "false"
-      NANOMQ_WEBSOCKET_ENABLE: "false"
-      NANOMQ_HTTP_SERVER_ENABLE: "false"
-    envFrom:
-      - secretRef:
-          name: mqtt-credentials
+            env:
+              NANOMQ_BROKER_URL: "nmq-tcp://0.0.0.0:1883"
+              NANOMQ_TLS_ENABLE: "false"
+              NANOMQ_WEBSOCKET_ENABLE: "false"
+              NANOMQ_HTTP_SERVER_ENABLE: "false"
+            envFrom:
+              - secretRef:
+                  name: mqtt-credentials
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
 
     service:
       main:
+        controller: nanomq
         type: LoadBalancer
         annotations:
           external-dns.kubernetes.io/hostname: mqtt.${CLUSTER_DOMAIN}
         ports:
-          http:
-            enabled: false
           mqtt:
             enabled: true
             port: 1883

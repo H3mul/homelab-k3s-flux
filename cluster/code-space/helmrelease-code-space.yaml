@@ -7,7 +7,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 3.7.x
+      version: 5.4.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -64,6 +64,7 @@ spec:
       home:
         enabled: true
         type: persistentVolumeClaim
+        suffix: home # keep existing PVC name code-space-home
         size: 50Gi
         storageClass: truenas-ssd-iscsi
         accessMode: ReadWriteOnce
