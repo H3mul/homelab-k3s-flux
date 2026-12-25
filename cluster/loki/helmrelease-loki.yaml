@@ -7,16 +7,16 @@ spec:
   chart:
     spec:
       chart: loki
-      version: 7.7.x
+      version: 22.6.x
       sourceRef:
         kind: HelmRepository
-        name: grafana
+        name: grafana-community
         namespace: flux-system
   interval: 15m
   timeout: 5m
   releaseName: loki
   values:
-    deploymentMode: SingleBinary
+    deploymentMode: Monolithic
     loki:
       analytics:
         reporting_enabled: false
