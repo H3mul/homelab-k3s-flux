@@ -16,27 +16,45 @@ spec:
   timeout: 5m
   releaseName: minio
   values:
-    controller:
-      annotations:
-        reloader.stakater.com/auto: "true"
-    image:
-      repository: quay.io/minio/minio
-      tag: RELEASE.2023-02-27T18-10-45Z@sha256:bc176dfcea583924ae8153851a02eed747f32ea4f2c71935cd4318dfcad8366d
-    env:
-      TZ: ${TIMEZONE}
-      MINIO_UPDATE: "off"
-      # MINIO_PROMETHEUS_URL: https://prometheus.${CLUSTER_DOMAIN}
-      # MINIO_PROMETHEUS_JOB_ID: minio
-      MINIO_PROMETHEUS_AUTH_TYPE: public
-      MINIO_BROWSER_REDIRECT_URL: https://minio.${CLUSTER_DOMAIN}
-      MINIO_SERVER_URL: https://s3.${CLUSTER_DOMAIN}
-    envFrom:
-      - secretRef:
-          name: minio-server-credentials
-    args: ["server", "/data", "--console-address", ":9001"]
+    controllers:
+      minio:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: quay.io/minio/minio
+              tag: RELEASE.2023-02-27T18-10-45Z@sha256:bc176dfcea583924ae8153851a02eed747f32ea4f2c71935cd4318dfcad8366d
+            env:
+              TZ: ${TIMEZONE}
+              MINIO_UPDATE: "off"
+              # MINIO_PROMETHEUS_URL: https://prometheus.${CLUSTER_DOMAIN}
+              # MINIO_PROMETHEUS_JOB_ID: minio
+              MINIO_PROMETHEUS_AUTH_TYPE: public
+              MINIO_BROWSER_REDIRECT_URL: https://minio.${CLUSTER_DOMAIN}
+              MINIO_SERVER_URL: https://s3.${CLUSTER_DOMAIN}
+            envFrom:
+              - secretRef:
+                  name: minio-server-credentials
+            args: ["server", "/data", "--console-address", ":9001"]
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /minio/health/live
+                    port: 9000
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+              startup:
+                enabled: false
     service:
       main:
-        enabled: true
+        controller: minio
         labels:
           job: minio-job
         ports:
@@ -57,25 +75,10 @@ spec:
             # bearerTokenSecret:
             #   name: minio-secret
             #   key: MINIO_PROMETHEUS_TOKEN
-    probes:
-      liveness: &probes
-        enabled: true
-        custom: true
-        spec:
-          httpGet:
-            path: /minio/health/live
-            port: *api-port
-          initialDelaySeconds: 0
-          periodSeconds: 10
-          timeoutSeconds: 1
-          failureThreshold: 3
-      readiness: *probes
-      startup:
-        enabled: false
     ingress:
       main:
         enabled: true
-        ingressClassName: nginx
+        className: nginx
 
         hosts:
           - host: &console-host "minio.${CLUSTER_DOMAIN}"
@@ -83,6 +86,7 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
+                  identifier: main
                   port: *console-port
         tls:
           - hosts:
@@ -90,7 +94,7 @@ spec:
             secretName: letsencrypt-wildcard-cert-prod
       s3:
         enabled: true
-        ingressClassName: nginx
+        className: nginx
         annotations:
           # nginx.ingress.kubernetes.io/proxy-connect-timeout: "180"
           # nginx.ingress.kubernetes.io/proxy-body-size: 1024m
@@ -104,6 +108,7 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
+                  identifier: main
                   port: *api-port
         tls:
           - hosts:
@@ -120,7 +125,8 @@ spec:
       config:
         enabled: true
         existingClaim: minio-data
-        mountPath: /data
+        globalMounts:
+          - path: /data
     # resources:
     #   requests:
     #     memory: 100Mi

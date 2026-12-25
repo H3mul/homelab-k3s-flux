@@ -76,6 +76,7 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
+        suffix: config # keep existing PVC name calibre-web-config
         size: 5Gi
         globalMounts:
           - path: /config

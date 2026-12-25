@@ -16,16 +16,28 @@ spec:
   timeout: 5m
   releaseName: speedtest-exporter
   values:
-    image:
-      repository: ghcr.io/miguelndecarvalho/speedtest-exporter
-      tag: "v3.5.4@sha256:f1064d49124c7fc45faabb87c6c876a2fd04e92b3dc14d4b871301217ba30fed"
+    controllers:
+      speedtest-exporter:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/miguelndecarvalho/speedtest-exporter
+              tag: "v3.5.4@sha256:f1064d49124c7fc45faabb87c6c876a2fd04e92b3dc14d4b871301217ba30fed"
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
 
     service:
       main:
-        enabled: true
+        controller: speedtest-exporter
         ports:
-          http:
-            enabled: false
           metrics:
             enabled: true
             protocol: TCP

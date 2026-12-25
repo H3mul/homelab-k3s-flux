@@ -44,6 +44,7 @@ spec:
       data:
         enabled: true
         type: persistentVolumeClaim
+        suffix: data # keep existing PVC name helix-core-data
         size: 50Gi
         storageClass: truenas-ssd-iscsi
         accessMode: ReadWriteOnce

@@ -68,6 +68,7 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
+        suffix: config # keep existing PVC name jellyfin-config
         size: 12Gi
         globalMounts:
           - path: /config

@@ -64,6 +64,7 @@ spec:
       home:
         enabled: true
         type: persistentVolumeClaim
+        suffix: home # keep existing PVC name code-space-home
         size: 50Gi
         storageClass: truenas-ssd-iscsi
         accessMode: ReadWriteOnce

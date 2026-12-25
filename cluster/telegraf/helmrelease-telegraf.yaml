@@ -16,13 +16,28 @@ spec:
   timeout: 5m
   releaseName: telegraf
   values:
-    image:
-      repository: telegraf
-      tag: 1.41-alpine@sha256:f25ea28084d19bf15374caa21efbe165c2a14f0916ccc09a61fc7a1889311c25
-      PullPolicy: IfNotPresent
+    controllers:
+      telegraf:
+        containers:
+          app:
+            image:
+              repository: telegraf
+              tag: 1.41-alpine@sha256:f25ea28084d19bf15374caa21efbe165c2a14f0916ccc09a61fc7a1889311c25
+              pullPolicy: IfNotPresent
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
 
     service:
       main:
+        controller: telegraf
         ports:
           http:
             port: 9283
@@ -41,9 +56,10 @@ spec:
       config:
         enabled: true
         type: configMap
-        name: telegraf-config
-        mountPath: /etc/telegraf/telegraf.conf
-        subPath: telegraf.conf
+        identifier: config
+        globalMounts:
+          - path: /etc/telegraf/telegraf.conf
+            subPath: telegraf.conf
 
     configMaps:
       config:

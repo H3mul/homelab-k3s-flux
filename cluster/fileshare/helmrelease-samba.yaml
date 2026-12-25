@@ -40,9 +40,6 @@ spec:
         type: LoadBalancer
         # externalTrafficPolicy: Local
         ports:
-          http:
-            enabled: false
-            primary: false
           nbt:
             primary: false
             port: 139
