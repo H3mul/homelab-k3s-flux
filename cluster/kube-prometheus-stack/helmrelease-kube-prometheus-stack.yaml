@@ -15,9 +15,14 @@ spec:
   interval: 15m
   timeout: 5m
   releaseName: kube-prometheus-stack
+  # Flux skips CRD updates on upgrade by default; the operator needs CRDs matching its version
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     # Values:
-    # https://github.com/prometheus-community/helm-charts/blob/f3302011625609257f0857a6f651f6b71399d567/charts/kube-prometheus-stack/values.yaml
+    # https://github.com/prometheus-community/helm-charts/blob/kube-prometheus-stack-96.9.6/charts/kube-prometheus-stack/values.yaml
 
     cleanPrometheusOperatorObjectNames: true
     alertmanager:
@@ -44,10 +49,7 @@ spec:
         enableAdminAPI: true
         walCompression: true
         enableFeatures:
-          - auto-gomemlimit
-          - auto-gomaxprocs
           - memory-snapshot-on-shutdown
-          - new-service-discovery-manager
         image:
           registry: quay.io
           repository: prometheus/prometheus
