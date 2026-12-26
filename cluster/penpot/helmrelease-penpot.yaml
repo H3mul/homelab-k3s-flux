@@ -67,11 +67,6 @@ spec:
     # Values:
     # https://github.com/penpot/penpot-helm/blob/2d736b77cc53e2db89bde678b0890e99f1fc779c/charts/penpot/values.yaml
 
-    global:
-      postgresqlEnabled: false
-      redisEnabled: false
-      valkeyEnabled: true
-
     config:
       # -- The public domain to serve Penpot on.
       # **IMPORTANT:** Set `disable-secure-session-cookies` in the flags if you plan on serving it on a non HTTPS domain.
@@ -123,7 +118,7 @@ spec:
       redis:
         # -- The Redis host to connect to. Empty to use dependencies
         # @section -- Configuration parameters
-        host: penpot-valkey-primary
+        host: redis-master.redis.svc.cluster.local
         # -- The Redis host port to use.
         # @section -- Configuration parameters
         port: 6379
@@ -144,12 +139,6 @@ spec:
         accessModes:
           - ReadWriteMany
           
-      exporter:
-        enabled: true
-        storageClass: truenas-ssd-nfs
-        accessModes:
-          - ReadWriteMany
-
     ingress:
       enabled: true
       className: nginx
