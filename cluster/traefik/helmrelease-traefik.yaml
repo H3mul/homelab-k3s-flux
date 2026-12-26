@@ -17,6 +17,7 @@ spec:
   upgrade:
     crds: CreateReplace
   interval: 15m
+  maxHistory: 2
   timeout: 5m
   releaseName: traefik
   values:
