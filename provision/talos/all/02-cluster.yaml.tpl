@@ -28,6 +28,12 @@ apiVersion: v1alpha1
 kind: KubeSchedulerConfig
 extraArgs:
   bind-address: 0.0.0.0
+---
+# heap profiles at /debug/pprof (cluster admins only)
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+extraArgs:
+  profiling: "true"
 {{- else }}
 cluster:
   allowSchedulingOnControlPlanes: true
