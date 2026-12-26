@@ -1,0 +1,27 @@
+version: "3"
+
+vars:
+  MANAGE_DIR: "{{.PROJECT_DIR}}/.taskfiles/manage-kube-cluster"
+
+tasks:
+  crds:
+    desc: List CRDs without a live HelmRelease/Kustomization; "unused" ones can be purged
+    silent: true
+    cmds:
+      - |
+        set -o pipefail
+        { printf 'VERDICT\tOWNER\tOBJECTS\tCRD\n'; {{.MANAGE_DIR}}/crd-orphans.sh; } | column -t -s "$(printf '\t')"
+
+  crds-purge:
+    desc: Delete the "unused" CRDs after confirmation; match=<regex> narrows them, "-- --dry-run=server" only previews
+    silent: true
+    interactive: true
+    vars:
+      match: '{{.match | default "."}}'
+    cmds:
+      - |
+        set -eo pipefail
+        crds=$({{.MANAGE_DIR}}/crd-orphans.sh | awk -F'\t' '$1 == "unused" { print $4 }')
+        crds=$(printf '%s\n' "$crds" | grep -E -- '{{.match}}' || true)
+        [ -n "$crds" ] || { echo "No unused CRDs to purge"; exit 0; }
+        kubectl delete crd --interactive $crds {{.CLI_ARGS}}
