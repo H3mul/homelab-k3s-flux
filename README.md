@@ -68,6 +68,7 @@ topf upgrade --dry-run                          # which nodes would change
 topf apply --dry-run                            # config diff first
 topf apply --nodes-filter '^mimir$'             # confirms each diff
 topf upgrade --nodes-filter '^mimir$'           # drains, upgrades, reboots, uncordons; add --stage to reboot yourself
+topf apply --dry-run                            # again: templates and defaults follow the version the node now runs; review, then apply
 ```
 
 ## 2. Bootstrap flux:

@@ -34,6 +34,12 @@ apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 extraArgs:
   profiling: "true"
+---
+# Talos 1.14 generates workloadIsolation: true. democratic-csi finds the host's iscsid with pgrep + nsenter,
+# which the isolated PID namespace should hide, so iSCSI volumes could no longer attach.
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+$patch: delete
 {{- else }}
 cluster:
   allowSchedulingOnControlPlanes: true
