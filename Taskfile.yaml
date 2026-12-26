@@ -8,6 +8,7 @@ includes:
   templates: .taskfiles/templates.yaml
   refactor: .taskfiles/refactor-helmrelease.yaml
   kubeseal: .taskfiles/kubeseal.yaml
+  k-manage: .taskfiles/manage-kube-cluster/Taskfile.yaml
 
 tasks:
   default:

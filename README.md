@@ -16,7 +16,6 @@ https://www.talos.dev/v1.3/introduction/getting-started/
 The cluster is defined with [TOPF](https://github.com/postfinance/topf) in `provision/talos`:
 `topf.yaml` (nodes, versions), patch files in `all/`, `control-plane/` and `node/<host>/`, `schematic.yaml.tpl`
 (system extensions), and `secrets.yaml` (the Talos secrets bundle, SOPS-encrypted with the PGP key).
-Patches that differ between Talos versions are templates branching on the version; drop the old branches once every node runs 1.14.
 
 Requires nodes to be booted to Talos maintenance mode - PXE is the easiest way
 
@@ -68,6 +67,7 @@ topf upgrade --dry-run                          # which nodes would change
 topf apply --dry-run                            # config diff first
 topf apply --nodes-filter '^mimir$'             # confirms each diff
 topf upgrade --nodes-filter '^mimir$'           # drains, upgrades, reboots, uncordons; add --stage to reboot yourself
+topf apply --dry-run                            # again: Talos defaults follow the version the node now runs; review, then apply
 ```
 
 ## 2. Bootstrap flux:

@@ -13,6 +13,7 @@ spec:
         name: bjw-s
         namespace: flux-system
   interval: 15m
+  maxHistory: 2
   timeout: 5m
   releaseName: ${name}
   values:

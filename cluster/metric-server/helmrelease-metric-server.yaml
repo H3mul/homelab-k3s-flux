@@ -5,6 +5,7 @@ metadata:
   namespace: kube-system
 spec:
   interval: 5m
+  maxHistory: 2
   chart:
     spec:
       chart: metrics-server

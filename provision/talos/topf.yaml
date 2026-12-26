@@ -6,10 +6,8 @@ clusterEndpoint: https://homelab.hemul.net:6443
 talosVersion: 1.14.7
 kubernetesVersion: 1.36.7
 schematicId: "@schematic.yaml.tpl"
-data:
-  gvisor: true   # gVisor extension + user namespaces sysctl; a topf-hop.yaml copy sets false for the 1.13 hop
 
-# Install disks differ per node; all/00-install.yaml.tpl turns them into the right form for the Talos version.
+# Install disks differ per node; all/00-install.yaml.tpl turns them into the disk selector.
 nodes:
   - host: gemino
     ip: 10.1.1.3

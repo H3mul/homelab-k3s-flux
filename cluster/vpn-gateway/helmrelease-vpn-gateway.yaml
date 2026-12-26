@@ -13,6 +13,7 @@ spec:
         name: angelnu-helm-charts
         namespace: flux-system
   interval: 15m
+  maxHistory: 2
   timeout: 5m
   releaseName: vpn-gateway
   values:

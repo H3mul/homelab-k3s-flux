@@ -5,6 +5,7 @@ metadata:
   namespace: agent-sandbox-system
 spec:
   interval: 1h
+  maxHistory: 2
   timeout: 5m
   releaseName: agent-sandbox
   chart:
