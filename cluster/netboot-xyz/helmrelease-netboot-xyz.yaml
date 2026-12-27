@@ -42,23 +42,6 @@ spec:
           http:
             port: 80
 
-    ingress:
-      main:
-        enabled: true
-        className: nginx
-        hosts:
-        - host: &host "netboot.${CLUSTER_DOMAIN}"
-          paths:
-          - path: /
-            pathType: Prefix
-            service:
-              identifier: main
-              port: http
-        tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *host
-
     route:
       main:
         hostnames:

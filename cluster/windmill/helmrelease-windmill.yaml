@@ -25,7 +25,7 @@ spec:
 
   values:
     windmill:
-      baseDomain: &host "windmill.${CLUSTER_DOMAIN}"
+      baseDomain: "windmill.${CLUSTER_DOMAIN}"
       baseProtocol: https
       databaseUrlSecretName: windmill-postgres-credentials
       databaseUrlSecretKey: uri
@@ -39,13 +39,7 @@ spec:
           replicas: 1
 
     ingress:
-      enabled: true
-      annotations: {}
-      className: nginx
-      tls:
-      - secretName: letsencrypt-wildcard-cert-prod
-        hosts:
-        - *host
+      enabled: false # on by default; served by httproute-windmill
 
     postgresql:
       enabled: false

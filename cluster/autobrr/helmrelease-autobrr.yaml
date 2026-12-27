@@ -67,30 +67,6 @@ spec:
           metrics:
             port: *metricsPort
 
-    ingress:
-      app:
-        className: nginx
-        # annotations:
-          # nginx setup:
-          # https://autobrr.com/installation/reverse-proxy/nginx
-          # nginx.ingress.kubernetes.io/configuration-snippet: |
-          #   proxy_set_header Host $host;
-          #   proxy_set_header X-Real-IP $remote_addr;
-          #   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-          #   proxy_set_header Upgrade $http_upgrade;
-          #   proxy_set_header Connection $http_connection;
-        hosts:
-        - host: &host "autobrr.${CLUSTER_DOMAIN}"
-          paths:
-          - path: /
-            pathType: Prefix
-            service:
-              port: *port
-        tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *host
-
     route:
       app:
         hostnames:

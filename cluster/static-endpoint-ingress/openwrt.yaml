@@ -25,30 +25,3 @@ spec:
     targetPort: 443
     nodePort: 0
 selector: {}
----
-
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: openwrt
-  namespace: static-endpoint-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
-    nginx.ingress.kubernetes.io/proxy-ssl-verify: off
-spec:
-  ingressClassName: nginx
-  tls:
-  - secretName: letsencrypt-wildcard-cert-prod
-    hosts:
-    - &host openwrt.${CLUSTER_DOMAIN}
-  rules:
-  - host: *host
-    http:
-      paths:
-      - pathType: Prefix
-        path: /
-        backend:
-          service:
-            name: openwrt
-            port:
-              number: 443

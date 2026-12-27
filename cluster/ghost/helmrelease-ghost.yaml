@@ -69,21 +69,6 @@ spec:
           http:
             port: 2368
 
-    ingress:
-      app:
-        className: nginx
-        hosts:
-          - host: &host ghost.${CLUSTER_DOMAIN}
-            paths:
-              - path: /
-                service:
-                  identifier: app
-                  port: http
-        tls:
-          - secretName: letsencrypt-wildcard-cert-prod
-            hosts:
-              - *host
-
     route:
       app:
         hostnames:

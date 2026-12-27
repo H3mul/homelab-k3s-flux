@@ -88,40 +88,6 @@ spec:
                 name: hass-prometheus-token
                 key: TOKEN
 
-    ingress:
-      main:
-        enabled: true
-        className: nginx
-        annotations:
-          nginx.ingress.kubernetes.io/configuration-snippet: |
-            proxy_set_header Upgrade $http_upgrade;
-        hosts:
-          - host: &main-host hass.${CLUSTER_DOMAIN}
-            paths:
-              - path: /
-                pathType: Prefix
-                service:
-                  identifier: main
-                  port: http
-        tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *main-host
-
-      code-server:
-        className: nginx
-        hosts:
-          - host: &code-host hass-code.${CLUSTER_DOMAIN}
-            paths:
-              - path: /
-                service:
-                  identifier: code-server
-                  port: http
-        tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *code-host
-
     route:
       main:
         hostnames:

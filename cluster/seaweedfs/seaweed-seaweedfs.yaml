@@ -39,13 +39,3 @@ spec:
       [leveldb2]
       enabled = true
       dir = "/data/filerldb2"
-    s3Ingress:
-      enabled: true
-      className: nginx
-      host: s3.${CLUSTER_DOMAIN}
-      annotations:
-        nginx.ingress.kubernetes.io/proxy-body-size: "0"
-      tls:
-        - hosts:
-            - s3.${CLUSTER_DOMAIN}
-          secretName: letsencrypt-wildcard-cert-prod

@@ -48,29 +48,6 @@ spec:
           http:
             port: 80
 
-    ingress:
-      main:
-        enabled: true
-        className: nginx
-        annotations:
-          nginx.ingress.kubernetes.io/configuration-snippet: |
-            proxy_hide_header "x-webkit-csp";
-            proxy_hide_header "content-security-policy";
-            proxy_hide_header "X-Frame-Options";
-            sub_filter '</head>' '<link rel="stylesheet" type="text/css" href="https://theme-park.${CLUSTER_DOMAIN}/css/base/librespeed/nord.css"></head>';
-            sub_filter_once on;
-        hosts:
-          - host: &host speed.${CLUSTER_DOMAIN}
-            paths:
-              - path: /
-                service:
-                  identifier: main
-                  port: http
-        tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *host
-
     route:
       main:
         annotations:

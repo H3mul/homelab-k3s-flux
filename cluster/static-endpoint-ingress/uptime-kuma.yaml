@@ -25,35 +25,3 @@ spec:
     targetPort: ${UPTIME_KUMA_PORT}
     nodePort: 0
 selector: {}
----
-
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: uptime-kuma
-  namespace: static-endpoint-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      proxy_hide_header "x-webkit-csp";
-      proxy_hide_header "content-security-policy";
-      proxy_hide_header "X-Frame-Options";
-      proxy_set_header Accept-Encoding "";
-      sub_filter '</head>' '<link rel="stylesheet" type="text/css" href="https://theme-park.${CLUSTER_DOMAIN}/css/base/uptime-kuma/nord.css"></head>';
-      sub_filter_once on;
-spec:
-  ingressClassName: nginx
-  tls:
-  - secretName: letsencrypt-wildcard-cert-prod
-    hosts:
-    - &host uptime-kuma.${CLUSTER_DOMAIN}
-  rules:
-  - host: *host
-    http:
-      paths:
-      - pathType: Prefix
-        path: /
-        backend:
-          service:
-            name: uptime-kuma
-            port:
-              number: ${UPTIME_KUMA_PORT}
