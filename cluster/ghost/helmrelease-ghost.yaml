@@ -74,8 +74,8 @@ spec:
         hostnames:
           - ghost.${CLUSTER_DOMAIN}
         parentRefs:
-          - name: tunnel
-            namespace: cloudflare-gateway
+          - name: lan
+            namespace: envoy-gateway-system
             sectionName: https
         rules:
           - backendRefs:
