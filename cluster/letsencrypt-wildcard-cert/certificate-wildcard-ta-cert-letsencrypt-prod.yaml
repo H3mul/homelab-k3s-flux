@@ -11,7 +11,7 @@ spec:
       reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
       reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
       reflector.v1.k8s.emberstack.com/reflection-auto-namespaces:
-        &namespaces "terracotta-army"
+        &namespaces "terracotta-army,envoy-gateway-system"
       reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: *namespaces
   issuerRef:
     name: letsencrypt-prod

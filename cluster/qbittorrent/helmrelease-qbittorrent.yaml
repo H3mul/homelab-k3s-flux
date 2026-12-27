@@ -92,6 +92,21 @@ spec:
           hosts:
           - *host
 
+    route:
+      app:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: qbittorrent
+        hostnames:
+          - torrent.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+
     serviceMonitor:
       app:
         enabled: true

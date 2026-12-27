@@ -67,6 +67,21 @@ spec:
           hosts:
           - *host
 
+    route:
+      app:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: calibreweb
+        hostnames:
+          - calibre.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+
     persistence:
       books:
         enabled: true

@@ -1,0 +1,29 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: envoy-gateway
+  namespace: envoy-gateway-system
+spec:
+  chart:
+    spec:
+      chart: gateway-helm
+      version: 1.10.x
+      sourceRef:
+        kind: HelmRepository
+        name: envoy-gateway
+        namespace: flux-system
+  interval: 15m
+  maxHistory: 2
+  timeout: 5m
+  releaseName: envoy-gateway
+  # The chart also owns the Gateway API CRDs of the cluster
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    config:
+      envoyGateway:
+        extensionApis:
+          enableBackend: true # static-endpoint-ingress/openwrt: HTTPS backend with a self-signed certificate
+          enableLua: true # envoy-gateway-config/envoyextensionpolicy-themes

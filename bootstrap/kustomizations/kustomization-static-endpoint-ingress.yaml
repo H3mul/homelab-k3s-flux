@@ -6,6 +6,8 @@ metadata:
 spec:
   interval: 15m
   path: ./cluster/static-endpoint-ingress
+  dependsOn:
+    - name: envoy-gateway # CRD of the Backend for openwrt
   prune: true # remove any elements later removed from the above path
   timeout: 2m # if not set, this defaults to interval duration, which is 1h
   sourceRef:

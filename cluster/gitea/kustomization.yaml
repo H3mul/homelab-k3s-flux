@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: gitea
 resources:
   - helmrelease-gitea.yaml
+  - httproute-gitea.yaml
   - kustomization-gitea-data-restic.yaml
   - replicationsource-gitea-data.yaml
   - sealed-secret-gitea-admin-secret.yaml

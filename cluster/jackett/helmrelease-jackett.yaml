@@ -72,6 +72,21 @@ spec:
           hosts:
           - *host
 
+    route:
+      main:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: jackett
+        hostnames:
+          - jackett.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+
     persistence:
       config:
         enabled: true

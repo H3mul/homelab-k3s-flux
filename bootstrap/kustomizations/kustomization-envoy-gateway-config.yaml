@@ -1,0 +1,21 @@
+# Separate from envoy-gateway: these resources need the CRDs its chart installs
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: envoy-gateway-config
+  namespace: flux-system
+spec:
+  interval: 15m
+  path: ./cluster/envoy-gateway-config
+  dependsOn:
+    - name: envoy-gateway
+    - name: letsencrypt-wildcard-cert
+  prune: true # remove any elements later removed from the above path
+  timeout: 5m # if not set, this defaults to interval duration, which is 1h
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-settings

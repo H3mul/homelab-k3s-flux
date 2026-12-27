@@ -75,6 +75,19 @@ spec:
         - secretName: letsencrypt-wildcard-cert-prod
           hosts:
           - *main-host
+
+    route:
+      seerr:
+        hostnames:
+          - seerr.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: seerr
+                port: http
           
     persistence:
       config:
