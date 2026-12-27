@@ -38,7 +38,7 @@ metadata:
   namespace: cloudflare-gateway
 spec:
   secretRef:
-    name: cloudflare-api-token
+    name: cloudflare-tunnel-credentials # its own token, not the one of external-dns
   dns:
     # Only names one level below the domain get a record, the same names the Access login covers
     zones:

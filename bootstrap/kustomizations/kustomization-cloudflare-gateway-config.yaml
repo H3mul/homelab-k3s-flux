@@ -9,8 +9,6 @@ spec:
   path: ./cluster/cloudflare-gateway-config
   dependsOn:
     - name: cloudflare-gateway
-    - name: external-dns # the Cloudflare token
-    - name: reflector
   prune: true # remove any elements later removed from the above path
   timeout: 5m # if not set, this defaults to interval duration, which is 1h
   sourceRef:
