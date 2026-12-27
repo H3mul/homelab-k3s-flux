@@ -1,0 +1,20 @@
+# Separate from cloudflare-gateway: these resources need the CRDs its chart installs
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cloudflare-gateway-config
+  namespace: flux-system
+spec:
+  interval: 15m
+  path: ./cluster/cloudflare-gateway-config
+  dependsOn:
+    - name: cloudflare-gateway
+  prune: true # remove any elements later removed from the above path
+  timeout: 5m # if not set, this defaults to interval duration, which is 1h
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-settings

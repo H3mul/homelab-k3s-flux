@@ -1,0 +1,45 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: cloudflare
+spec:
+  controllerName: cloudflare-gateway-controller.io/controller
+---
+# Reachable from the internet, behind the Cloudflare Access login for *.${CLUSTER_DOMAIN}. To publish an app, make
+# this its one parent instead of lan:
+#   parentRefs: [{name: tunnel, namespace: cloudflare-gateway, sectionName: https}]
+# No external-dns label: the controller makes the records itself. Check with scripts/check-exposure.sh
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: tunnel
+  namespace: cloudflare-gateway
+spec:
+  gatewayClassName: cloudflare
+  infrastructure:
+    parametersRef:
+      group: cloudflare-gateway-controller.io
+      kind: CloudflareGatewayParameters
+      name: tunnel
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+        kinds:
+          - kind: HTTPRoute # the only kind check-exposure.sh looks at
+---
+apiVersion: cloudflare-gateway-controller.io/v1
+kind: CloudflareGatewayParameters
+metadata:
+  name: tunnel
+  namespace: cloudflare-gateway
+spec:
+  secretRef:
+    name: cloudflare-tunnel-credentials # its own token, not the one of external-dns
+  dns:
+    # Only names one level below the domain get a record, the same names the Access login covers
+    zones:
+      - name: ${CLUSTER_DOMAIN_DNS_ZONE}
