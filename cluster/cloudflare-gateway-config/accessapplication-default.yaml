@@ -1,0 +1,20 @@
+# The default for every host on the Gateway tunnel: a login with a code sent to this email address.
+# An app gets its own rules with another CloudflareAccessApplication for its hostname, next to the app;
+# Cloudflare applies the most specific one. Changes made in the dashboard are not corrected from here.
+apiVersion: cloudflare.zelic.io/v1alpha1
+kind: CloudflareAccessApplication
+metadata:
+  name: default
+  namespace: cloudflare-gateway
+  annotations:
+    cloudflare.zelic.io/prevent-destroy: "true" # keep the login if this resource is deleted
+spec:
+  name: "*.${CLUSTER_DOMAIN}"
+  domain: "*.${CLUSTER_DOMAIN}"
+  appLauncherVisible: false
+  policies:
+    - name: Operator
+      decision: allow
+      include:
+        - emails:
+            - ${DNS_EMAIL}
