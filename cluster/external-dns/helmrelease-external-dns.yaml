@@ -22,6 +22,14 @@ spec:
 
     logLevel: debug
     provider: cloudflare
+    # A host with both an Ingress and an HTTPRoute stays with the one that owns its record now (the Ingress).
+    # Removing the Ingress moves the host to the Gateway.
+    sources:
+      - service
+      - ingress
+      - gateway-httproute
+    extraArgs:
+      - --gateway-label-filter=external-dns=true # only Gateways with this label (lan)
     domainFilters: 
       - "${CLUSTER_DOMAIN_DNS_ZONE}"
 
