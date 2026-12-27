@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: kube-system
 resources:
   - helmrelease-cilium.yaml
+  - httproute-hubble.yaml
 configMapGenerator:
   - name: cilium-helm-values
     files:

@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: seaweedfs
 resources:
   - seaweed-seaweedfs.yaml
+  - httproute-s3.yaml
   - resource-reference-grant-mattermost.yaml
   - resource-reference-grant-typetype.yaml
   - resource-reference-grant-terracotta-army.yaml

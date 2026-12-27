@@ -1,0 +1,31 @@
+# The router serves HTTPS with its own certificate, which is not checked
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: openwrt
+  namespace: static-endpoint-ingress
+spec:
+  endpoints:
+    - ip:
+        address: ${OPENWRT_ROUTER}
+        port: 443
+  tls:
+    insecureSkipVerify: true
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openwrt
+  namespace: static-endpoint-ingress
+spec:
+  hostnames:
+    - openwrt.${CLUSTER_DOMAIN}
+  parentRefs:
+    - name: lan
+      namespace: envoy-gateway-system
+      sectionName: https
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: openwrt

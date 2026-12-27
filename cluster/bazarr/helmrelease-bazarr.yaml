@@ -60,6 +60,19 @@ spec:
             hosts:
               - *host
 
+    route:
+      app:
+        hostnames:
+          - bazarr.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+
     persistence:
       config:
         enabled: true

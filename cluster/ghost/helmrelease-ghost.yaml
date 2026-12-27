@@ -84,6 +84,19 @@ spec:
             hosts:
               - *host
 
+    route:
+      app:
+        hostnames:
+          - ghost.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+
     persistence:
       content:
         enabled: true

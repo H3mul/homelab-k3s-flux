@@ -91,6 +91,19 @@ spec:
           hosts:
           - *host
 
+    route:
+      app:
+        hostnames:
+          - autobrr.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 7474
+
     serviceMonitor:
       app:
         serviceName: autobrr

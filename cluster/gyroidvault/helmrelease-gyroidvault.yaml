@@ -77,6 +77,19 @@ spec:
             hosts:
               - *host
 
+    route:
+      app:
+        hostnames:
+          - gyroidvault.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+
     persistence:
       # NFS export on truenas hdd-replicated
       library:

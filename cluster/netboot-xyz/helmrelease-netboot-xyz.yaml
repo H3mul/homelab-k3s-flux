@@ -58,3 +58,16 @@ spec:
         - secretName: letsencrypt-wildcard-cert-prod
           hosts:
           - *host
+
+    route:
+      main:
+        hostnames:
+          - netboot.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http

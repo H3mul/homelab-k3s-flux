@@ -122,6 +122,30 @@ spec:
           hosts:
           - *code-host
 
+    route:
+      main:
+        hostnames:
+          - hass.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+      code-server:
+        hostnames:
+          - hass-code.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: code-server
+                port: http
+
     configMaps:
       config:
         data:
