@@ -1,0 +1,30 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudflare-gateway-controller
+  namespace: cloudflare-gateway
+spec:
+  chart:
+    spec:
+      chart: cloudflare-gateway-controller
+      # 0.17 needs Gateway API 1.7; Envoy Gateway 1.10 installs 1.6.1
+      version: 0.16.x
+      sourceRef:
+        kind: HelmRepository
+        name: cloudflare-gateway-controller
+        namespace: flux-system
+  interval: 15m
+  maxHistory: 2
+  timeout: 5m
+  releaseName: cloudflare-gateway-controller
+  # The Gateway API CRDs and their admission policy belong to envoy-gateway. The controller's own CRDs are
+  # chart templates, so they are not affected
+  install:
+    crds: Skip
+  upgrade:
+    crds: Skip
+  values:
+    api:
+      enabled: false
+    config:
+      clusterName: homelab # part of the tunnel's name in Cloudflare; do not change
