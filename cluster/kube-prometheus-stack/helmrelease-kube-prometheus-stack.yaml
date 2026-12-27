@@ -24,17 +24,8 @@ spec:
     alertmanager:
       enabled: false
     prometheus:
-      ingress:
-        enabled: true
-        ingressClassName: nginx
-        pathType: Prefix
-        hosts:
-          - &host prometheus.${CLUSTER_DOMAIN}
-        tls:
-          - secretName: letsencrypt-wildcard-cert-prod
-            hosts:
-              - *host
       prometheusSpec:
+        externalUrl: https://prometheus.${CLUSTER_DOMAIN}/
         replicas: 1
         replicaExternalLabelName: __replica__
         podMonitorSelectorNilUsesHelmValues: false

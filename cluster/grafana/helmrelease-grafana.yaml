@@ -17,15 +17,10 @@ spec:
   timeout: 5m
   releaseName: grafana
   values:
-    ingress:
-      enabled: true
-      ingressClassName: nginx
-      hosts:
-        - grafana.${CLUSTER_DOMAIN}
-      tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-            - grafana.${CLUSTER_DOMAIN}
+
+    grafana.ini:
+      server:
+        domain: grafana.${CLUSTER_DOMAIN}
 
     admin:
       existingSecret: grafana-credentials

@@ -14,12 +14,8 @@ spec:
     - name: MM_EMAILSETTINGS_PUSHNOTIFICATIONSERVER
       value: "https://push-test.mattermost.com"
   ingress:
-    enabled: true
-    host: mattermost.${CLUSTER_DOMAIN}
-    ingressClass: nginx
-    tlsSecret: letsencrypt-wildcard-cert-prod
-    annotations:
-      nginx.ingress.kubernetes.io/proxy-body-size: 100m
+    enabled: false # served by httproute-mattermost
+    host: mattermost.${CLUSTER_DOMAIN} # still sets the site URL
   database:
     external:
       secret: mattermost-postgres-credentials
@@ -27,7 +23,7 @@ spec:
     #   mode: builtin
   fileStore:
     external:
-      # S3 gateway through the s3 ingress
+      # S3 gateway through its HTTPRoute
       url: s3.${CLUSTER_DOMAIN}
       bucket: mattermost
       secret: mattermost-s3-credentials

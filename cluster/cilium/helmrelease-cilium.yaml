@@ -44,15 +44,6 @@ spec:
             enabled: true
       ui:
         enabled: true
-        ingress:
-          enabled: true
-          className: nginx
-          hosts:
-            - &host hubble.${CLUSTER_DOMAIN}
-          tls:
-            - secretName: letsencrypt-wildcard-cert-prod
-              hosts:
-              - *host
         rollOutPods: true
     operator:
       prometheus:

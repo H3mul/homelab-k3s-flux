@@ -60,23 +60,6 @@ spec:
           http:
             port: 3000
 
-    ingress:
-      app:
-        enabled: true
-        className: nginx
-        hosts:
-          - host: &host gyroidvault.${CLUSTER_DOMAIN}
-            paths:
-              - path: /
-                pathType: Prefix
-                service:
-                  identifier: main
-                  port: http
-        tls:
-          - secretName: letsencrypt-wildcard-cert-prod
-            hosts:
-              - *host
-
     route:
       app:
         hostnames:
