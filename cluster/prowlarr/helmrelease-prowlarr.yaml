@@ -79,6 +79,8 @@ spec:
 
     route:
       app:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: prowlarr
         hostnames:
           - prowlarr.${CLUSTER_DOMAIN}
         parentRefs:

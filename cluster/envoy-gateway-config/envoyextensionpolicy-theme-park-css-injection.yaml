@@ -1,0 +1,51 @@
+# theme.park styling. A route asks for it with an annotation that names the theme.park app:
+#   gateway.envoyproxy.io/theme-park-app: sonarr
+# Its HTML pages then get the stylesheet, and lose the headers that would block it. Only text/html is held in
+# memory, everything else streams. (Envoy Gateway hands scripts only annotations with that prefix, without it.)
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: theme-park-css-injection
+  namespace: envoy-gateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lan
+  lua:
+    - type: Inline
+      inline: |
+        local function theme_park_app(handle)
+          local resources = handle:metadata("envoy-gateway"):get("resources")
+          local annotations = resources and resources[1] and resources[1]["annotations"]
+          return annotations and annotations["theme-park-app"]
+        end
+
+        function envoy_on_request(handle)
+          if theme_park_app(handle) == nil then return end
+          -- an uncompressed page, so that it can be edited
+          handle:headers():remove("accept-encoding")
+        end
+
+        function envoy_on_response(handle)
+          local app = theme_park_app(handle)
+          if app == nil then return end
+
+          local headers = handle:headers()
+          headers:remove("content-security-policy")
+          headers:remove("x-frame-options")
+          headers:remove("x-webkit-csp")
+
+          if not string.find(headers:get("content-type") or "", "text/html", 1, true) then return end
+          if headers:get("content-encoding") ~= nil then return end
+
+          local body = handle:body()
+          if body == nil or body:length() == 0 then return end
+          local page = body:getBytes(0, body:length())
+          local pos = string.find(page, "</head>", 1, true)
+          if pos == nil then return end
+          local link = '<link rel="stylesheet" type="text/css" href="https://theme-park.${CLUSTER_DOMAIN}/css/base/'
+            .. app .. '/nord.css">'
+          -- Envoy corrects content-length itself; headers cannot be used any more after body()
+          body:setBytes(string.sub(page, 1, pos - 1) .. link .. string.sub(page, pos))
+        end

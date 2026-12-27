@@ -17,6 +17,8 @@ spec:
     initialConnectionWindowSize: 16Mi
   tls:
     minVersion: "1.2"
+    # Said explicitly because Envoy Gateway turns HTTP/2 off for listeners with overlapping names (*, *.ta)
+    alpnProtocols: [h2, http/1.1]
   path:
     # Pass paths on as they came. The defaults (decode %2F and redirect, merge //) break S3 keys and
     # signatures, and scoped npm packages in Gitea

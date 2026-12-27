@@ -73,6 +73,8 @@ spec:
 
     route:
       main:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: librespeed
         hostnames:
           - speed.${CLUSTER_DOMAIN}
         parentRefs:

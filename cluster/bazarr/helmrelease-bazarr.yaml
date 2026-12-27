@@ -62,6 +62,8 @@ spec:
 
     route:
       app:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: bazarr
         hostnames:
           - bazarr.${CLUSTER_DOMAIN}
         parentRefs:

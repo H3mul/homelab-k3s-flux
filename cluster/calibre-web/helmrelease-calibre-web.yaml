@@ -69,6 +69,8 @@ spec:
 
     route:
       app:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: calibreweb
         hostnames:
           - calibre.${CLUSTER_DOMAIN}
         parentRefs:

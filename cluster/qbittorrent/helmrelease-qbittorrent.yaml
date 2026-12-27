@@ -94,6 +94,8 @@ spec:
 
     route:
       app:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: qbittorrent
         hostnames:
           - torrent.${CLUSTER_DOMAIN}
         parentRefs:

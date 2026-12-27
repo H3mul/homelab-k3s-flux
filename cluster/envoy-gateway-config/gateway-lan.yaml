@@ -34,3 +34,15 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: letsencrypt-wildcard-cert-prod # copied here by reflector
+    # More specific than https, so it wins for these hosts. Their routes use sectionName: https-ta
+    - name: https-ta
+      protocol: HTTPS
+      port: 443
+      hostname: "*.ta.${CLUSTER_DOMAIN}"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: letsencrypt-wildcard-ta-cert-prod # copied here by reflector

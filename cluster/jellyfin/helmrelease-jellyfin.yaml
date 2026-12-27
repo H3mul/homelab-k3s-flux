@@ -67,6 +67,8 @@ spec:
 
     route:
       main:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: jellyfin
         hostnames:
           - jellyfin.${CLUSTER_DOMAIN}
         parentRefs:

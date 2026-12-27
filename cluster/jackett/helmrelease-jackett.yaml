@@ -74,6 +74,8 @@ spec:
 
     route:
       main:
+        annotations:
+          gateway.envoyproxy.io/theme-park-app: jackett
         hostnames:
           - jackett.${CLUSTER_DOMAIN}
         parentRefs:
