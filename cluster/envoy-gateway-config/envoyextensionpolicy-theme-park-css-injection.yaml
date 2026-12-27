@@ -1,5 +1,6 @@
 # theme.park styling. A route asks for it with an annotation that names the theme.park app:
 #   gateway.envoyproxy.io/theme-park-app: sonarr
+#   gateway.envoyproxy.io/theme-park-app-theme: dracula # optional, nord if left out
 # Its HTML pages then get the stylesheet, and lose the headers that would block it. Only text/html is held in
 # memory, everything else streams. (Envoy Gateway hands scripts only annotations with that prefix, without it.)
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -15,20 +16,22 @@ spec:
   lua:
     - type: Inline
       inline: |
-        local function theme_park_app(handle)
+        -- app and theme from the annotations of the route, nil if it has none
+        local function theme_park(handle)
           local resources = handle:metadata("envoy-gateway"):get("resources")
           local annotations = resources and resources[1] and resources[1]["annotations"]
-          return annotations and annotations["theme-park-app"]
+          if annotations == nil then return nil end
+          return annotations["theme-park-app"], annotations["theme-park-app-theme"] or "nord"
         end
 
         function envoy_on_request(handle)
-          if theme_park_app(handle) == nil then return end
+          if theme_park(handle) == nil then return end
           -- an uncompressed page, so that it can be edited
           handle:headers():remove("accept-encoding")
         end
 
         function envoy_on_response(handle)
-          local app = theme_park_app(handle)
+          local app, theme = theme_park(handle)
           if app == nil then return end
 
           local headers = handle:headers()
@@ -45,7 +48,7 @@ spec:
           local pos = string.find(page, "</head>", 1, true)
           if pos == nil then return end
           local link = '<link rel="stylesheet" type="text/css" href="https://theme-park.${CLUSTER_DOMAIN}/css/base/'
-            .. app .. '/nord.css">'
+            .. app .. '/' .. theme .. '.css">'
           -- Envoy corrects content-length itself; headers cannot be used any more after body()
           body:setBytes(string.sub(page, 1, pos - 1) .. link .. string.sub(page, pos))
         end
