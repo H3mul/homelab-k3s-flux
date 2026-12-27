@@ -1,0 +1,35 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: lan
+  namespace: envoy-gateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lan
+  # The theme script holds a whole HTML page; a larger page fails with a 500. HTTP/1.1 clients are bound by
+  # the first limit, HTTP/2 clients by the second
+  connection:
+    bufferLimit: 4Mi
+  http2:
+    initialStreamWindowSize: 4Mi
+    initialConnectionWindowSize: 16Mi
+  tls:
+    minVersion: "1.2"
+  path:
+    # Pass paths on as they came. The defaults (decode %2F and redirect, merge //) break S3 keys and
+    # signatures, and scoped npm packages in Gitea
+    escapedSlashesAction: KeepUnchanged
+    disableMergeSlashes: true
+  timeout:
+    http:
+      streamIdleTimeout: 1h # quiet websockets: happier, paseo, Home Assistant
+  headers:
+    lateResponseHeaders:
+      set:
+        - name: X-Clacks-Overhead
+          value: GNU Terry Pratchett
+      remove:
+        - X-Powered-By
+        - Server

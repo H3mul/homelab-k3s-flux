@@ -1,0 +1,64 @@
+# theme.park styling: puts the stylesheet into the HTML pages of the hosts in the table, and removes the
+# headers that would block it. Only text/html is held in memory, everything else streams.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: themes
+  namespace: envoy-gateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lan
+  lua:
+    - type: Inline
+      inline: |
+        local domain = "${CLUSTER_DOMAIN}"
+        -- first part of the host name -> theme.park app name
+        local themes = {
+          ["bazarr"] = "bazarr",
+          ["calibre"] = "calibreweb",
+          ["git"] = "gitea",
+          ["jackett"] = "jackett",
+          ["jellyfin"] = "jellyfin",
+          ["prowlarr"] = "prowlarr",
+          ["radarr"] = "radarr",
+          ["sonarr"] = "sonarr",
+          ["speed"] = "librespeed",
+          ["torrent"] = "qbittorrent",
+          ["uptime-kuma"] = "uptime-kuma",
+        }
+        local filter = "envoy.filters.http.lua"
+
+        function envoy_on_request(handle)
+          local host = handle:headers():get(":authority") or ""
+          local theme = themes[string.match(host, "^([^.:]+)") or ""]
+          if theme == nil then return end
+          handle:streamInfo():dynamicMetadata():set(filter, "theme", theme)
+          -- an uncompressed page, so that it can be edited
+          handle:headers():remove("accept-encoding")
+        end
+
+        function envoy_on_response(handle)
+          local meta = handle:streamInfo():dynamicMetadata():get(filter)
+          local theme = meta and meta["theme"]
+          if theme == nil then return end
+
+          local headers = handle:headers()
+          headers:remove("content-security-policy")
+          headers:remove("x-frame-options")
+          headers:remove("x-webkit-csp")
+
+          if not string.find(headers:get("content-type") or "", "text/html", 1, true) then return end
+          if headers:get("content-encoding") ~= nil then return end
+
+          local body = handle:body()
+          if body == nil or body:length() == 0 then return end
+          local page = body:getBytes(0, body:length())
+          local pos = string.find(page, "</head>", 1, true)
+          if pos == nil then return end
+          local link = '<link rel="stylesheet" type="text/css" href="https://theme-park.' .. domain
+            .. '/css/base/' .. theme .. '/nord.css">'
+          -- Envoy corrects content-length itself; headers cannot be used any more after body()
+          body:setBytes(string.sub(page, 1, pos - 1) .. link .. string.sub(page, pos))
+        end
