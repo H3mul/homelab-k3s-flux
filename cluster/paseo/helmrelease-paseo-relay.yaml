@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 5.4.x
+      version: 5.5.x
       sourceRef:
         kind: HelmRepository
         name: bjw-s
