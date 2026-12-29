@@ -73,6 +73,12 @@
             // 0.17 also waits for an Envoy Gateway with Gateway API 1.7.
             "matchPackageNames": ["/cloudflare-gateway-controller$/"],
             "automerge": false
+        },
+        {
+            // Feature releases can carry one-way database migrations. Patches still merge by themselves.
+            "matchPackageNames": ["inventree/inventree"],
+            "matchUpdateTypes": ["minor", "major"],
+            "automerge": false
         }
     ]
 }
