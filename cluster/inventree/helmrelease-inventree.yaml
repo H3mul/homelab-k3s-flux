@@ -32,7 +32,7 @@ spec:
               INVENTREE_USE_X_FORWARDED_PROTO: "True"
               INVENTREE_SESSION_COOKIE_SECURE: "True"
               INVENTREE_TIMEZONE: ${TIMEZONE}
-              INVENTREE_PLUGINS_ENABLED: "False"
+              INVENTREE_PLUGINS_ENABLED: "True"
               INVENTREE_CACHE_ENABLED: "True"
               INVENTREE_CACHE_HOST: 127.0.0.1
               INVENTREE_CACHE_PORT: "6379"
