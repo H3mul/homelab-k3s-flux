@@ -1,0 +1,208 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: inventree
+  namespace: inventree
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  maxHistory: 2
+  timeout: 15m # the first start applies every database migration
+  releaseName: inventree
+  values:
+    controllers:
+      inventree:
+        strategy: Recreate # one node at a time can hold the data volume
+        containers:
+          app:
+            image: &image
+              repository: inventree/inventree
+              tag: 1.7.8@sha256:01d8279b07bf3aa61c9f56f54fbd43f7ea73814ab14185e7ae86c61fcdb0d3f7
+            env: &env
+              INVENTREE_SITE_URL: https://inventree.${CLUSTER_DOMAIN}
+              INVENTREE_USE_X_FORWARDED_HOST: "True"
+              INVENTREE_USE_X_FORWARDED_PORT: "True"
+              INVENTREE_USE_X_FORWARDED_PROTO: "True"
+              INVENTREE_SESSION_COOKIE_SECURE: "True"
+              INVENTREE_TIMEZONE: ${TIMEZONE}
+              INVENTREE_PLUGINS_ENABLED: "False"
+              INVENTREE_CACHE_ENABLED: "True"
+              INVENTREE_CACHE_HOST: 127.0.0.1
+              INVENTREE_CACHE_PORT: "6379"
+              # Defaults are 4 and 4; each worker holds connections of the shared postgres-cluster
+              INVENTREE_GUNICORN_WORKERS: "2"
+              INVENTREE_BACKGROUND_WORKERS: "2"
+              INVENTREE_DB_ENGINE: postgresql
+              INVENTREE_DB_HOST: postgres-cluster-rw.cloudnative-pg.svc.cluster.local
+              INVENTREE_DB_PORT: "5432"
+              INVENTREE_DB_NAME: inventree
+              INVENTREE_DB_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: inventree-postgres-credentials
+                    key: username
+              INVENTREE_DB_PASSWORD: # must not contain , or :
+                valueFrom:
+                  secretKeyRef:
+                    name: inventree-postgres-credentials
+                    key: password
+            envFrom:
+              - secretRef:
+                  name: inventree-credentials # INVENTREE_ADMIN_USER, _EMAIL, _PASSWORD: only used to create the account
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec: &probeSpec
+                  httpGet:
+                    path: /api/system/health/
+                    port: 8000
+                    httpHeaders:
+                      - name: Host # other hosts are refused
+                        value: inventree.${CLUSTER_DOMAIN}
+                  timeoutSeconds: 5
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  <<: *probeSpec
+                  failureThreshold: 60
+                  periodSeconds: 5
+          worker:
+            image: *image
+            args: ["invoke", "worker"]
+            env: *env
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["invoke", "worker-health"] # age of a heartbeat file, written every minute
+                  initialDelaySeconds: 180
+                  periodSeconds: 60
+                  timeoutSeconds: 10
+          proxy:
+            image:
+              repository: caddy
+              tag: 2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+          cache:
+            image:
+              repository: valkey/valkey
+              tag: 9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
+            args: ["valkey-server", "--bind", "127.0.0.1", "--save", "", "--appendonly", "no"]
+        initContainers:
+          # Also creates the signing keys on first start, before app and worker could each make their own
+          migrate:
+            image: *image
+            args: ["sh", "-c", "invoke migrate && invoke static"]
+            env:
+              <<: *env
+              INVENTREE_CACHE_ENABLED: "False" # the cache container is not up yet
+
+    configMaps:
+      caddyfile:
+        data:
+          # InvenTree does not serve files itself. After upstream's contrib/container/Caddyfile
+          Caddyfile: |
+            {
+              auto_https off
+              admin off
+              servers {
+                # Envoy: keep its X-Forwarded-Proto
+                trusted_proxies static private_ranges
+              }
+            }
+
+            :8080 {
+              encode gzip
+              request_body {
+                max_size 100MB
+              }
+
+              handle_path /static/* {
+                root * /srv/static
+                file_server
+              }
+
+              # Uploads need a login; download only, so that they cannot run scripts on this host
+              handle_path /media/* {
+                forward_auth 127.0.0.1:8000 {
+                  uri /auth/
+                }
+                root * /srv/media
+                header Content-Disposition attachment
+                file_server
+              }
+
+              reverse_proxy 127.0.0.1:8000
+            }
+
+    service:
+      main:
+        controller: inventree
+        ports:
+          http:
+            port: 8080
+
+    route:
+      app:
+        hostnames:
+          - inventree.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+
+    persistence:
+      data: # uploads, signing keys, config.yaml; the database is in postgres-cluster
+        enabled: true
+        type: persistentVolumeClaim
+        size: 10Gi
+        accessMode: ReadWriteOnce
+        storageClass: truenas-ssd-iscsi
+        retain: true
+        advancedMounts:
+          inventree:
+            migrate: &dataMount
+              - path: /home/inventree/data
+            app: *dataMount
+            worker: *dataMount
+            proxy: # not the signing keys
+              - path: /srv/media
+                subPath: media
+                readOnly: true
+      static: # collected again at every start, so not on the backed-up volume
+        enabled: true
+        type: emptyDir
+        advancedMounts:
+          inventree:
+            migrate: &staticMount
+              - path: /home/inventree/data/static
+            app: *staticMount
+            worker: *staticMount
+            proxy:
+              - path: /srv/static
+                readOnly: true
+      caddyfile:
+        enabled: true
+        type: configMap
+        identifier: caddyfile
+        advancedMounts:
+          inventree:
+            proxy:
+              - path: /etc/caddy/Caddyfile
+                subPath: Caddyfile
+                readOnly: true
