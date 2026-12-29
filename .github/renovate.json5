@@ -38,6 +38,9 @@
     "docker-compose": {
         "fileMatch": ["\\.yaml$"]
     },
+    "pip_requirements": {
+        "fileMatch": ["^cluster/inventree/helmrelease-inventree\\.yaml$"]
+    },
     // Mattermost operator splits the image: image name lives in `image`,
     // while the tag and digest ride along in `version` (image:version).
     "regexManagers": [

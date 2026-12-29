@@ -33,6 +33,9 @@ spec:
               INVENTREE_SESSION_COOKIE_SECURE: "True"
               INVENTREE_TIMEZONE: ${TIMEZONE}
               INVENTREE_PLUGINS_ENABLED: "True"
+              INVENTREE_PLUGIN_NOINSTALL: "True" # not from the web interface: plugins.txt decides
+              # Installs plugins.txt at startup. A database setting, so there is no variable of its own
+              INVENTREE_GLOBAL_SETTINGS: '{"PLUGIN_ON_STARTUP": true}'
               INVENTREE_CACHE_ENABLED: "True"
               INVENTREE_CACHE_HOST: 127.0.0.1
               INVENTREE_CACHE_PORT: "6379"
@@ -78,8 +81,11 @@ spec:
                   periodSeconds: 5
           worker:
             image: *image
-            args: ["invoke", "worker"]
-            env: *env
+            # Installs by itself: at startup InvenTree lets only one of app and worker install, the other goes without
+            args: ["sh", "-c", "pip install -U -r $INVENTREE_PLUGIN_FILE && exec invoke worker"]
+            env:
+              <<: *env
+              INVENTREE_GLOBAL_SETTINGS: '{"PLUGIN_ON_STARTUP": false}'
             probes:
               liveness:
                 enabled: true
@@ -103,12 +109,20 @@ spec:
           # Also creates the signing keys on first start, before app and worker could each make their own
           migrate:
             image: *image
-            args: ["sh", "-c", "invoke migrate && invoke static"]
+            # Plugins first, and stop if that fails: migrate removes the content types of plugins that are missing
+            args: ["sh", "-c", "pip install -U -r $INVENTREE_PLUGIN_FILE && invoke migrate && invoke static"]
             env:
               <<: *env
+              INVENTREE_GLOBAL_SETTINGS: '{"PLUGIN_ON_STARTUP": false}'
               INVENTREE_CACHE_ENABLED: "False" # the cache container is not up yet
 
     configMaps:
+      plugins:
+        data:
+          # A pip requirements file. Pin with ==, or Renovate cannot update them.
+          # After adding one, activate it in InvenTree's plugin settings
+          plugins.txt: |
+            inventree-mcp==0.5.0
       caddyfile:
         data:
           # InvenTree does not serve files itself. After upstream's contrib/container/Caddyfile
@@ -196,6 +210,18 @@ spec:
             proxy:
               - path: /srv/static
                 readOnly: true
+      plugins:
+        enabled: true
+        type: configMap
+        identifier: plugins
+        advancedMounts:
+          inventree:
+            migrate: &pluginsMount
+              - path: /home/inventree/data/plugins.txt
+                subPath: plugins.txt
+                readOnly: true
+            app: *pluginsMount
+            worker: *pluginsMount
       caddyfile:
         enabled: true
         type: configMap
