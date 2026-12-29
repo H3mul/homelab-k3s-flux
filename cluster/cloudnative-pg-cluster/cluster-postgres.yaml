@@ -23,6 +23,10 @@ spec:
         login: true
         passwordSecret:
           name: dossier-postgres-credentials
+      - name: inventree
+        login: true
+        passwordSecret:
+          name: inventree-postgres-credentials
       - name: mattermost
         login: true
         passwordSecret:

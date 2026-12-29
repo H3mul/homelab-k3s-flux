@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: # namespaces are explicit: the Database lives in cloudnative-pg
+  - database-inventree.yaml
+  - sealed-secret-inventree-postgres-credentials.yaml
+  - sealed-secret-inventree-credentials.yaml
+  - helmrelease-inventree.yaml
+  - kustomization-inventree-data-restic.yaml
+  - replication-source-inventree-data.yaml

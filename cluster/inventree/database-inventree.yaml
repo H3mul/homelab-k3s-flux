@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: inventree
+  namespace: cloudnative-pg
+spec:
+  name: inventree
+  owner: inventree
+  cluster:
+    name: postgres-cluster
