@@ -159,9 +159,9 @@ spec:
             app:
               - path: /cache
 
-      # Uploads land here, and NextGen imports them. Temporary: a file that waits here is lost with the pod
+      # Uploads and book downloads land here. NextGen imports them, then removes the files
       ingest:
-        type: emptyDir
+        existingClaim: calibre-ingest # qBittorrent mounts it too
         advancedMounts:
           calibre-web:
             app:
