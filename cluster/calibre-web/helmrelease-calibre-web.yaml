@@ -38,6 +38,12 @@ spec:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
 
+          # Kubernetes would create a missing subPath folder as root, which the NAS refuses
+          export-folder:
+            image: *image
+            command: ["mkdir", "-p", "/sync/calibre-boox/books", "/sync/calibre-boox/state"]
+            securityContext: *unprivileged
+
         containers:
           # Starts as root and drops to PUID/PGID
           app:
@@ -165,6 +171,8 @@ spec:
         existingClaim: syncthing-data # from cluster/syncthing
         advancedMounts:
           calibre-web:
+            export-folder:
+              - path: /sync
             shelf-export:
               - path: /export
                 subPath: calibre-boox
