@@ -6,3 +6,9 @@ resources:
   - kustomization-calibre-config-restic.yaml
   - replication-source-b2-calibre-web-config.yaml
   - persistent-volume-claim-calibre-books.yaml
+configMapGenerator:
+  - name: calibre-web-scripts
+    files:
+      - scripts/shelf-export.py
+configurations:
+  - kustomizeconfig.yaml

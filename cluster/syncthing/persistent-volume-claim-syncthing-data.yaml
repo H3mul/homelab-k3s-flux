@@ -27,7 +27,7 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   nfs:
     server: ${NAS_HOST}
-    path: /mnt/hdd-unreplicated/Media/Sync
+    path: /mnt/hdd-unreplicated/Media/SyncThing
   # mountOptions:
   # - nfsvers=3
   # - tcp

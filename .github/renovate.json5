@@ -82,6 +82,12 @@
             "matchPackageNames": ["inventree/inventree"],
             "matchUpdateTypes": ["minor", "major"],
             "automerge": false
+        },
+        {
+            // Writes to the calibre library and migrates its own database.
+            // H3mul/containers takes at most one upstream release per week.
+            "matchPackageNames": ["ghcr.io/h3mul/calibre-web-nextgen"],
+            "automerge": false
         }
     ]
 }
