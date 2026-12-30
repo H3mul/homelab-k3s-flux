@@ -1,0 +1,22 @@
+# Manages Cloudflare Access (who may open a tunnel host). The tunnel controller cannot do this
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudflare-zero-trust-operator
+  namespace: cloudflare-gateway
+spec:
+  chart:
+    spec:
+      chart: cloudflare-zero-trust-operator
+      version: 0.8.x
+      sourceRef:
+        kind: HelmRepository
+        name: zelic-io
+        namespace: flux-system
+  interval: 15m
+  maxHistory: 2
+  timeout: 5m
+  releaseName: cloudflare-zero-trust-operator
+  values:
+    # Its own token, so that the tunnel token cannot switch off the login
+    secretRef: cloudflare-access-credentials

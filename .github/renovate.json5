@@ -72,9 +72,9 @@
             "automerge": false
         },
         {
-            // Publishes apps to the internet and is pre-1.0: a minor version may change what is exposed.
-            // 0.17 also waits for an Envoy Gateway with Gateway API 1.7.
-            "matchPackageNames": ["/cloudflare-gateway-controller$/"],
+            // Publish apps to the internet and put the login in front. Pre-1.0: a minor version may change what is exposed.
+            // The gateway controller 0.17 also waits for an Envoy Gateway with Gateway API 1.7.
+            "matchPackageNames": ["/cloudflare-gateway-controller$/", "/cloudflare-zero-trust-operator$/"],
             "automerge": false
         },
         {
