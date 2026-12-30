@@ -1,14 +1,14 @@
 apiVersion: volsync.backube/v1alpha1
 kind: ReplicationSource
 metadata:
-  name: b2-paperless-ngx-data
-  namespace: paperless-ngx
+  name: b2-paperless-data
+  namespace: paperless
 spec:
-  sourcePVC: paperless-ngx-data
+  sourcePVC: paperless-data
   trigger:
     schedule: 17 0 * * 0
   restic:
-    repository: b2-paperless-ngx-data-restic
+    repository: b2-paperless-data-restic
 
     copyMethod: Snapshot
     volumeSnapshotClassName: truenas-ssd-iscsi

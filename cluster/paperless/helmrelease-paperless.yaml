@@ -3,8 +3,8 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: paperless-ngx
-  namespace: paperless-ngx
+  name: paperless
+  namespace: paperless
 spec:
   chart:
     spec:
@@ -17,10 +17,10 @@ spec:
   interval: 15m
   maxHistory: 2
   timeout: 5m
-  releaseName: paperless-ngx
+  releaseName: paperless
   values:
     controllers:
-      paperless-ngx:
+      paperless:
         containers:
           app:
             image:
@@ -31,7 +31,7 @@ spec:
               PAPERLESS_TIME_ZONE: ${TIMEZONE}
               PAPERLESS_URL: https://paperless.${CLUSTER_DOMAIN}
               PAPERLESS_CONSUMER_DISABLE: "true"
-              PAPERLESS_REDIS: redis://paperless-ngx-valkey:6379
+              PAPERLESS_REDIS: redis://paperless-valkey:6379
               PAPERLESS_DBHOST: postgres-cluster-rw.cloudnative-pg
               PAPERLESS_DBNAME: paperless
               PAPERLESS_DBUSER:
@@ -48,7 +48,7 @@ spec:
               USERMAP_GID: ${FILESHARE_GROUP_ID}
             envFrom:
               - secretRef:
-                  name: paperless-ngx-credentials # PAPERLESS_SECRET_KEY
+                  name: paperless-credentials # PAPERLESS_SECRET_KEY
             probes:
               liveness: &probe
                 enabled: true
@@ -76,7 +76,7 @@ spec:
 
     service:
       main:
-        controller: paperless-ngx
+        controller: paperless
         ports:
           http:
             port: 8000
@@ -108,14 +108,14 @@ spec:
         accessMode: ReadWriteOnce
         storageClass: truenas-ssd-iscsi
         advancedMounts:
-          paperless-ngx:
+          paperless:
             app:
               - path: /usr/src/paperless/data
       # NFS export on truenas hdd-replicated
       media:
         enabled: true
-        existingClaim: paperless-ngx-media
+        existingClaim: paperless-media
         advancedMounts:
-          paperless-ngx:
+          paperless:
             app:
               - path: /usr/src/paperless/media
