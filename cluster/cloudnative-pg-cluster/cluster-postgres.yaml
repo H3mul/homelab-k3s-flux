@@ -19,6 +19,10 @@ spec:
         login: true
         passwordSecret:
           name: norish-postgres-credentials
+      - name: paperless
+        login: true
+        passwordSecret:
+          name: paperless-postgres-credentials
       - name: dossier
         login: true
         passwordSecret:

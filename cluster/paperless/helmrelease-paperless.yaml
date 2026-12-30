@@ -1,0 +1,121 @@
+# Documents are rows in the paperless database (CNPG, weekly B2 backup) plus files on the NFS media
+# volume: restore both together or you get orphans. The consumer is off; import by web upload.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: paperless
+  namespace: paperless
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.5.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  maxHistory: 2
+  timeout: 5m
+  releaseName: paperless
+  values:
+    controllers:
+      paperless:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/paperless-ngx/paperless-ngx
+              tag: 3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
+            env:
+              TZ: ${TIMEZONE}
+              PAPERLESS_TIME_ZONE: ${TIMEZONE}
+              PAPERLESS_URL: https://paperless.${CLUSTER_DOMAIN}
+              PAPERLESS_CONSUMER_DISABLE: "true"
+              PAPERLESS_REDIS: redis://paperless-valkey:6379
+              PAPERLESS_DBHOST: postgres-cluster-rw.cloudnative-pg
+              PAPERLESS_DBNAME: paperless
+              PAPERLESS_DBUSER:
+                valueFrom:
+                  secretKeyRef:
+                    name: paperless-postgres-credentials
+                    key: username
+              PAPERLESS_DBPASS:
+                valueFrom:
+                  secretKeyRef:
+                    name: paperless-postgres-credentials
+                    key: password
+              USERMAP_UID: ${FILESHARE_USER_ID}
+              USERMAP_GID: ${FILESHARE_GROUP_ID}
+            envFrom:
+              - secretRef:
+                  name: paperless-credentials # PAPERLESS_SECRET_KEY
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8000
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8000
+                  failureThreshold: 60 # first start runs the database migrations
+                  periodSeconds: 5
+      valkey:
+        containers:
+          app:
+            image:
+              repository: valkey/valkey
+              tag: 9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
+
+    service:
+      main:
+        controller: paperless
+        ports:
+          http:
+            port: 8000
+      valkey:
+        controller: valkey
+        ports:
+          valkey:
+            port: 6379
+
+    route:
+      app:
+        hostnames:
+          - paperless.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+
+    persistence:
+      # unreplicated SSD, backed up by volsync
+      data:
+        enabled: true
+        type: persistentVolumeClaim
+        size: 5Gi
+        accessMode: ReadWriteOnce
+        storageClass: truenas-ssd-iscsi
+        advancedMounts:
+          paperless:
+            app:
+              - path: /usr/src/paperless/data
+      # NFS export on truenas hdd-replicated
+      media:
+        enabled: true
+        existingClaim: paperless-media
+        advancedMounts:
+          paperless:
+            app:
+              - path: /usr/src/paperless/media
