@@ -154,7 +154,7 @@ kubeseal --cert sealed-secrets.pem < input.yaml > sealed-output.yaml
 kubeseal --recovery-unseal --recovery-private-key <(sops -d sealed-secrets.sops.yaml | yq -r '.items[-1].data["tls.key"] | @base64d') < sealed-secret-file.yaml
 ```
 
-All these commands and more are in [`.taskfiles/kubeseal.yaml`](.taskfiles/kubeseal.yaml) for convenience with Taskfile
+All these commands and more are in [`.taskfiles/kubeseal.yaml`](.taskfiles/kubeseal.yaml) for convenience with Taskfile. `go-task` lists all tasks, `go-task --summary <task>` shows how to use one.
 
 ## Troubleshoot
 
