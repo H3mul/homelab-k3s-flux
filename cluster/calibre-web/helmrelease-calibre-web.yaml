@@ -71,6 +71,33 @@ spec:
                   failureThreshold: 5
               readiness: *probe
 
+          # Exports the books marked "boox" in the calibre column #shelf, for Syncthing. Needs only calibredb and
+          # watchexec from the image: its command skips the web app. Polls, because NFS has no change events.
+          shelf-export:
+            image: *image
+            command:
+              - watchexec
+              - --poll=30s
+              - --debounce=30s
+              - --on-busy-update=queue
+              - --rerun-after=15m # repeats a failed export
+              - --shell=none
+              - --watch=/calibre-library/metadata.db
+              - --
+              - python3
+              - /scripts/shelf-export.py
+            env:
+              TZ: ${TIMEZONE}
+              LIBRARY: /calibre-library
+              EXPORT_DIR: /export/books
+              STATE_DIR: /export/state
+              QUERY: '#shelf:"=boox"'
+              TEMPLATE: "{author_sort}/{series:||/}{series_index:0>2s||. }{title}"
+              FORMATS: epub,pdf,azw3,mobi,cbz,cbr,djvu,fb2,txt # the first one that a book has
+              HOME: /scratch
+              TMPDIR: /scratch
+            securityContext: *unprivileged
+
     service:
       main:
         controller: calibre-web
@@ -103,6 +130,9 @@ spec:
                 readOnly: true
             app:
               - path: /calibre-library
+            shelf-export:
+              - path: /calibre-library
+                readOnly: true
 
       config:
         enabled: true
@@ -130,3 +160,27 @@ spec:
           calibre-web:
             app:
               - path: /cwa-book-ingest
+
+      export:
+        existingClaim: syncthing-data # from cluster/syncthing
+        advancedMounts:
+          calibre-web:
+            shelf-export:
+              - path: /export
+                subPath: calibre-boox
+
+      scripts:
+        type: configMap
+        name: calibre-web-scripts # the generator adds a hash, so a changed script restarts the pod
+        advancedMounts:
+          calibre-web:
+            shelf-export:
+              - path: /scripts
+                readOnly: true
+
+      scratch:
+        type: emptyDir
+        advancedMounts:
+          calibre-web:
+            shelf-export:
+              - path: /scratch
