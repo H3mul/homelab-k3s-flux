@@ -111,7 +111,7 @@ spec:
               file:
                 path: /users/users.yml
                 watch: true
-              # Passwords change in git, with scripts/authelia-user.sh
+              # Passwords change in git, in sealed-secret-authelia-users.yaml
               password_reset:
                 disable: true
               password_change:
