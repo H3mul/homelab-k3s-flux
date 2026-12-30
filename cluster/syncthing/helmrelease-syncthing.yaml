@@ -48,6 +48,19 @@ spec:
             port: 22000
             protocol: TCP
 
+    route:
+      app:
+        hostnames:
+          - syncthing.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+
     persistence:
       config:
         enabled: true
