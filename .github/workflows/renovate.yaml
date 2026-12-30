@@ -4,7 +4,10 @@ name: "Renovate"
 on:
   workflow_dispatch:
   schedule:
+    # Run several times, giving CI time to go green
     - cron: 3 0 * * *
+    - cron: 13 0 * * *
+    - cron: 23 0 * * *
   push:
     branches:
       - main
@@ -16,11 +19,12 @@ jobs:
   renovate:
     runs-on: ubuntu-latest
     # Renovate stops after ~2 automerges per run, so chain several runs to drain the queue.
-    strategy:
-      max-parallel: 1
-      fail-fast: false
-      matrix:
-        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    # Run if we have a large backlog
+    # strategy:
+    #   max-parallel: 1
+    #   fail-fast: false
+    #   matrix:
+    #     run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

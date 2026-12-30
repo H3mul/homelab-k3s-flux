@@ -10,12 +10,32 @@ tasks:
         sh: fd helm-chart-value-overrides.yaml | xargs dirname
     cmds:
       - for: { var: releasedirs }
-        task: refactor-single-helmrelease
+        task: refactor-dir
         vars:
           releasedir: '{{.ITEM}}'
 
-  refactor-single-helmrelease:
-    desc: Move helm-chart-value-overrides values into helmrelease files if separate
+  refactor-helmreleases:
+    desc: Move helm-chart-value-overrides values into the helmrelease files
+    summary: |
+      Moves the values of configmap-*-helm-chart-value-overrides.yaml in each directory into
+      its helmrelease-*.yaml, and deletes the configmap file.
+
+      Usage:
+        go-task refactor:refactor-helmreleases -- <directory>...
+
+      Example:
+        go-task refactor:refactor-helmreleases -- cluster/sonarr cluster/radarr
+    preconditions:
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No directories given, pass them after --"
+    cmds:
+      - for: { var: CLI_ARGS_LIST }
+        task: refactor-dir
+        vars:
+          releasedir: '{{.ITEM}}'
+
+  refactor-dir:
+    internal: true
     dir: '{{.PROJECT_DIR}}'
     vars:
       helmrelease:

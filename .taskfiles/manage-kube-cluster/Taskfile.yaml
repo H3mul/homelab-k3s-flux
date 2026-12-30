@@ -13,7 +13,15 @@ tasks:
         { printf 'VERDICT\tOWNER\tOBJECTS\tCRD\n'; {{.MANAGE_DIR}}/crd-orphans.sh; } | column -t -s "$(printf '\t')"
 
   crds-purge:
-    desc: Delete the "unused" CRDs after confirmation; match=<regex> narrows them, "-- --dry-run=server" only previews
+    desc: Delete the "unused" CRDs after confirmation
+    summary: |
+      Deletes the CRDs that k-manage:crds lists as "unused". Everything after -- goes to kubectl delete.
+
+      Usage:
+        go-task k-manage:crds-purge [match=<regex>] [-- <kubectl flag>...]
+
+      Example (only previews):
+        go-task k-manage:crds-purge match=traefik -- --dry-run=server
     silent: true
     interactive: true
     vars:
