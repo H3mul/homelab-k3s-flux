@@ -14,26 +14,62 @@ spec:
         namespace: flux-system
   interval: 15m
   maxHistory: 2
-  timeout: 5m
+  timeout: 15m # the image is about 760 MB
   releaseName: calibre-web
   values:
     controllers:
       calibre-web:
         pod:
           securityContext:
-            runAsUser: ${FILESHARE_USER_ID}
-            runAsGroup: ${FILESHARE_GROUP_ID}
             fsGroup: ${FILESHARE_GROUP_ID}
             fsGroupChangePolicy: "OnRootMismatch"
 
+        initContainers:
+          # NextGen creates an empty library when it finds none: do not start without the real one
+          library-check:
+            image: &image
+              repository: ghcr.io/h3mul/calibre-web-nextgen
+              tag: v4.1.118@sha256:b7f4e72bdf1c45c63411995576a99ad46b03d2c163cca45df3744d83830b36c6
+            command: ["test", "-f", "/calibre-library/metadata.db"]
+            securityContext: &unprivileged
+              runAsNonRoot: true
+              runAsUser: ${FILESHARE_USER_ID}
+              runAsGroup: ${FILESHARE_GROUP_ID}
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+
         containers:
+          # Starts as root and drops to PUID/PGID
           app:
-            image:
-              repository: ghcr.io/bjw-s-labs/calibre-web
-              tag: 0.6.28@sha256:ac74e5f6c91dc67d726779b503cb3e4773001dc797decef4bbbc97c40e449f97
+            image: *image
             env:
               TZ: ${TIMEZONE}
+              PUID: ${FILESHARE_USER_ID}
+              PGID: ${FILESHARE_GROUP_ID}
               CACHE_DIR: /cache
+              CWA_CALIBRE_LIBRARY_DIR: /calibre-library
+              # The library is on NFS, and calibre on the PC opens it over SMB:
+              NETWORK_SHARE_MODE: "true" # no WAL journal, polling instead of inotify, no chown
+              DESKTOP_COMPAT_MODE: "true" # one database connection per request, so calibre is not locked out
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: &health
+                    path: /health
+                    port: 8083
+                  periodSeconds: 10
+                  failureThreshold: 30 # the first start migrates app.db
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *health
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 5
+              readiness: *probe
 
     service:
       main:
@@ -44,8 +80,6 @@ spec:
 
     route:
       app:
-        annotations:
-          gateway.envoyproxy.io/theme-park-app: calibreweb
         hostnames:
           - calibre.${CLUSTER_DOMAIN}
         parentRefs:
@@ -57,24 +91,42 @@ spec:
               - identifier: main
                 port: http
 
+    # Mounted per container, so that no other container gets /config
     persistence:
       books:
         enabled: true
         existingClaim: calibre-books
-        globalMounts:
-          - path: /books
-          
+        advancedMounts:
+          calibre-web:
+            library-check:
+              - path: /calibre-library
+                readOnly: true
+            app:
+              - path: /calibre-library
+
       config:
         enabled: true
         type: persistentVolumeClaim
         suffix: config # keep existing PVC name calibre-web-config
         size: 5Gi
-        globalMounts:
-          - path: /config
         accessMode: ReadWriteOnce
         storageClass: truenas-ssd-iscsi
+        advancedMounts:
+          calibre-web:
+            app:
+              - path: /config
 
       cache:
         type: emptyDir
-        globalMounts:
-          - path: /cache
+        advancedMounts:
+          calibre-web:
+            app:
+              - path: /cache
+
+      # Uploads land here, and NextGen imports them. Temporary: a file that waits here is lost with the pod
+      ingest:
+        type: emptyDir
+        advancedMounts:
+          calibre-web:
+            app:
+              - path: /cwa-book-ingest
