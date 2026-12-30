@@ -48,22 +48,6 @@ spec:
             port: 22000
             protocol: TCP
 
-    ingress:
-      main:
-        enabled: true
-        className: nginx
-        hosts:
-        - host: &host syncthing.${CLUSTER_DOMAIN}
-          paths:
-            - path: /
-              service:
-                identifier: main
-                port: http
-        tls:
-        - secretName: letsencrypt-wildcard-cert-prod
-          hosts:
-          - *host
-
     persistence:
       config:
         enabled: true
