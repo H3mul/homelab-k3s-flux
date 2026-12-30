@@ -1,0 +1,216 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: authelia
+  namespace: authelia
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.5.x
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 15m
+  maxHistory: 2
+  timeout: 5m
+  releaseName: authelia
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+
+    controllers:
+      authelia:
+        initContainers:
+          # Copies the users out of the mounted secret whenever they change. Authelia watches the copy: it does not
+          # notice how Kubernetes updates a mounted secret. An invalid file is logged, and the old users stay
+          users:
+            image: &image
+              repository: authelia/authelia
+              tag: 4.39.28
+            restartPolicy: Always # runs next to the app, and starts before it
+            command:
+              - sh
+              - -c
+              - |
+                trap exit TERM
+                while :; do
+                  cmp -s /sealed/users.yml /users/users.yml ||
+                    { cp /sealed/users.yml /users/.new && mv /users/.new /users/users.yml; }
+                  sleep 30 & wait
+                done
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["test", "-f", "/users/users.yml"]
+                  periodSeconds: 1
+                  failureThreshold: 60
+            securityContext: &unprivileged
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+            resources:
+              limits:
+                memory: 32Mi
+
+        containers:
+          app:
+            image: *image
+            env:
+              TZ: ${TIMEZONE}
+              AUTHELIA_SESSION_SECRET_FILE: /secrets/session
+              AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /secrets/storage
+              AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /secrets/jwt
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: &health
+                    path: /api/health
+                    port: 9091
+                  periodSeconds: 5
+                  failureThreshold: 24
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *health
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness: *probe
+            securityContext: *unprivileged
+            resources:
+              requests:
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+
+    configMaps:
+      config:
+        data:
+          configuration.yml: |
+            server:
+              address: tcp://:9091/
+              endpoints:
+                authz:
+                  ext-authz: # asked by Envoy Gateway, at /api/authz/ext-authz/
+                    implementation: ExtAuthz
+                    authn_strategies:
+                      # Not HeaderAuthorization: that header belongs to the app behind the login
+                      - name: CookieSession
+
+            authentication_backend:
+              file:
+                path: /users/users.yml
+                watch: true
+              # Passwords change in git, with scripts/authelia-user.sh
+              password_reset:
+                disable: true
+              password_change:
+                disable: true
+
+            # The first matching rule counts. A rule whose subject does not fit is skipped, so before a wide rule like
+            # *.${CLUSTER_DOMAIN}, an administrator app also needs a deny rule for everyone else
+            access_control:
+              default_policy: deny
+              rules:
+                - domain: syncthing.${CLUSTER_DOMAIN}
+                  subject: "group:admins"
+                  policy: one_factor
+
+            # In memory: a restart signs everybody out
+            session:
+              cookies:
+                - domain: ${CLUSTER_DOMAIN}
+                  authelia_url: https://auth.${CLUSTER_DOMAIN}
+                  inactivity: 1d
+                  expiration: 7d
+                  remember_me: 1M
+
+            # No second factor, so nothing here is worth keeping
+            totp:
+              disable: true
+            webauthn:
+              disable: true
+            storage:
+              local:
+                path: /data/db.sqlite3
+            notifier:
+              filesystem:
+                filename: /data/notifications.txt
+
+            ntp:
+              disable_startup_check: true # only one-time codes need an exact clock
+
+    service:
+      main:
+        controller: authelia
+        ports:
+          http:
+            port: 9091
+
+    route:
+      app:
+        hostnames:
+          - auth.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: lan
+            namespace: envoy-gateway-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        advancedMounts:
+          authelia:
+            app:
+              - path: /config
+                readOnly: true
+
+      secrets:
+        type: secret
+        name: authelia-secrets
+        advancedMounts:
+          authelia:
+            app:
+              - path: /secrets
+                readOnly: true
+
+      sealed-users:
+        type: secret
+        name: authelia-users
+        advancedMounts:
+          authelia:
+            users:
+              - path: /sealed
+                readOnly: true
+
+      users:
+        type: emptyDir
+        advancedMounts:
+          authelia:
+            users:
+              - path: /users
+            app:
+              - path: /users
+                readOnly: true
+
+      data:
+        type: emptyDir
+        advancedMounts:
+          authelia:
+            app:
+              - path: /data
