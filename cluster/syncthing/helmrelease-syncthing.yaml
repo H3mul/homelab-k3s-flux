@@ -18,14 +18,33 @@ spec:
   values:
     controllers:
       main:
-        containers:
-          main:
-            image:
+        pod:
+          # The image can start as root and change to PUID, but a new config volume belongs to root then.
+          # fsGroup hands it over; the NFS share is not touched
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: ${FILESHARE_USER_ID}
+            runAsGroup: ${FILESHARE_GROUP_ID}
+            fsGroup: ${FILESHARE_GROUP_ID}
+            fsGroupChangePolicy: OnRootMismatch
+
+        initContainers:
+          # Sets the login before the page opens, and keeps the device ID and all other settings
+          login:
+            image: &image
               repository: syncthing/syncthing
               tag: 2.2.0@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078
+            args: ["generate", "--gui-user=syncthing", "--gui-password=$(GUI_PASSWORD)"]
             env:
-              PUID: ${FILESHARE_USER_ID}
-              PGID: ${FILESHARE_GROUP_ID}
+              GUI_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: syncthing-gui
+                    key: password
+
+        containers:
+          main:
+            image: *image
     service:
       main:
         ports:

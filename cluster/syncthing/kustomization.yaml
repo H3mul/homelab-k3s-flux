@@ -6,3 +6,4 @@ resources:
   - kustomization-syncthing-config-restic.yaml
   - replication-source-b2-syncthing-config.yaml
   - persistent-volume-claim-syncthing-data.yaml
+  - sealed-secret-syncthing-gui.yaml
