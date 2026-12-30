@@ -99,3 +99,8 @@ spec:
           - path: /config/log
       tmp:
         type: emptyDir
+      # The same path as in qBittorrent. autobrr runs as root, which the NAS lets read but not write
+      calibre-ingest:
+        existingClaim: calibre-ingest # from cluster/calibre-web
+        globalMounts:
+          - path: /calibre-autoingest
