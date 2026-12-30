@@ -95,8 +95,8 @@ spec:
             env:
               TZ: ${TIMEZONE}
               LIBRARY: /calibre-library
-              EXPORT_DIR: /export/books
-              STATE_DIR: /export/state
+              EXPORT_DIR: /export/boox/books
+              STATE_DIR: /export/boox/state
               QUERY: '#shelf:"=boox"'
               TEMPLATE: "{author_sort}/{series:||/}{series_index:0>2s||. }{title}"
               FORMATS: epub,pdf,azw3,mobi,cbz,cbr,djvu,fb2,txt # the first one that a book has
