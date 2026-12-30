@@ -7,16 +7,31 @@ vars:
 
 tasks:
   new-template:
-    desc: Create a new template
+    desc: Create new, empty templates
+    summary: |
+      Creates .templates/<template>/ with an empty body (template.yaml.tpl) and
+      destination path (destination.tpl). Both can use ${name} and ${namespace}.
+
+      Usage:
+        go-task templates:new-template -- <template>...
     preconditions:
-      - sh: "[ '{{.template}}' != '<no value>' ]"
-        msg: "Variable .template is not set"
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No template names given, pass them after --"
     cmds:
-      - mkdir -p {{.TEMPLATE_ROOT_DIR}}/{{.template}}
-      - touch {{.TEMPLATE_ROOT_DIR}}/{{.template}}/{{"{"}}{{.TEMPLATE_BODY_FILENAME}},{{.TEMPLATE_DESTINATION_FILENAME}}{{"}"}}
+      - for: { var: CLI_ARGS_LIST }
+        cmd: mkdir -p {{.TEMPLATE_ROOT_DIR}}/{{.ITEM}} && touch {{.TEMPLATE_ROOT_DIR}}/{{.ITEM}}/{{"{"}}{{.TEMPLATE_BODY_FILENAME}},{{.TEMPLATE_DESTINATION_FILENAME}}{{"}"}}
 
   template-full:
-    desc: Render all templates
+    desc: Render all templates of new apps
+    summary: |
+      Renders the helmrelease, kustomization, namespace and helmrepository templates.
+      Overwrites existing files, including the namespace.
+
+      Usage:
+        go-task templates:template-full ns=<namespace> -- <app>...
+
+      Example:
+        go-task templates:template-full ns=media -- sonarr radarr
     cmds:
       - task: template
         vars:
@@ -32,7 +47,13 @@ tasks:
           template: helmrepository
 
   template-kustomization:
-    desc: Render templates for a single customization
+    desc: Render the templates of new apps, without a helmrepository
+    summary: |
+      Renders the helmrelease, kustomization and namespace templates.
+      Overwrites existing files, including the namespace.
+
+      Usage:
+        go-task templates:template-kustomization ns=<namespace> -- <app>...
     cmds:
       - task: template
         vars:
@@ -45,7 +66,14 @@ tasks:
           template: namespace
 
   template-volsync:
-    desc: Render templates for a single volsync
+    desc: Render the volsync backup templates of apps
+    summary: |
+      Renders the replicationsource, restic-kustomization, secret-config-restic and namespace
+      templates, then regenerates cluster/<app>/kustomization.yaml.
+      Overwrites existing files, including the namespace.
+
+      Usage:
+        go-task templates:template-volsync ns=<namespace> -- <app>...
     cmds:
       - task: template
         vars:
@@ -59,12 +87,38 @@ tasks:
       - task: template
         vars:
           template: namespace
-      - task: k-kustomize-dir
+      - for: { var: CLI_ARGS_LIST }
+        task: kustomize-dir
         vars:
-          dir: cluster/{{.name}}
+          dir: cluster/{{.ITEM}}
 
   template:
-    desc: Render a template from the .templates dir
+    desc: Render one template for apps
+    summary: |
+      Renders .templates/<template> to the path in its destination.tpl. Overwrites existing files.
+
+      Usage:
+        go-task templates:template template=<template> ns=<namespace> -- <app>...
+
+      Example:
+        go-task templates:template template=helmrelease ns=media -- sonarr radarr
+    silent: true
+    preconditions:
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No app names given, pass them after --"
+      - sh: "[ '{{.ns}}' != '<no value>' ]"
+        msg: "Variable .ns is not set"
+      - sh: "[ '{{.template}}' != '<no value>' ]"
+        msg: "Variable .template is not set"
+    cmds:
+      - for: { var: CLI_ARGS_LIST }
+        task: render
+        vars:
+          template: "{{.template}}"
+          name: "{{.ITEM}}"
+
+  render:
+    internal: true
     silent: true
     vars:
       namespace: "{{.ns}}"
@@ -73,13 +127,6 @@ tasks:
       dst_rel:
         sh: export namespace={{.namespace}} name={{.name}}; envsubst '${name},${namespace}' < {{.template_dir}}/{{.TEMPLATE_DESTINATION_FILENAME}}
       dst: "{{.PROJECT_DIR}}{{.dst_rel}}"
-    preconditions:
-      - sh: "[ '{{.name}}' != '<no value>' ]"
-        msg: "Variable .name is not set"
-      - sh: "[ '{{.namespace}}' != '<no value>' ]"
-        msg: "Variable .namespace is not set"
-      - sh: "[ '{{.template}}' != '<no value>' ]"
-        msg: "Variable .template is not set"
     sources:
       - "{{.src}}"
     generates:
@@ -90,29 +137,52 @@ tasks:
       - export namespace={{.namespace}} name={{.name}}; envsubst '${name},${namespace}' < {{.src}} > {{.dst}}
 
   k-secret:
-    desc: generate an empty kubernetes secret
-    vars:
-      namespace: "{{.ns}}"
-      literal: "{{.literal}}"
+    desc: Print empty secrets with stringData
+    summary: |
+      Prints .templates/secret for each name, separated by ---.
+
+      Usage:
+        go-task templates:k-secret ns=<namespace> -- <secret name>...
+
+      Example:
+        go-task templates:k-secret ns=media -- sonarr-credentials > cluster/sonarr/secret-sonarr-credentials.yaml
+    silent: true
     preconditions:
-      - sh: "[ '{{.name}}' != '<no value>' ]"
-        msg: "Variable .name is not set"
-      - sh: "[ '{{.namespace}}' != '<no value>' ]"
-        msg: "Variable .namespace is not set"
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No secret names given, pass them after --"
+      - sh: "[ '{{.ns}}' != '<no value>' ]"
+        msg: "Variable .ns is not set"
     cmds:
-      - kubectl -n {{.namespace}} create secret generic {{.name}} --from-literal=test=value --dry-run=client -o yaml
+      - for: { var: CLI_ARGS_LIST }
+        cmd: echo ---; export namespace={{.ns}} name={{.ITEM}}; envsubst '${name},${namespace}' < {{.TEMPLATE_ROOT_DIR}}/secret/{{.TEMPLATE_BODY_FILENAME}}
 
   k-kustomize-dir:
-    desc: Add a kustomization.yaml into the current directory that adds all other files as resources
+    desc: (Re)generate the kustomization.yaml of directories
+    summary: |
+      Lists all other files of each directory as resources, except those ignored by git.
+      Overwrites an existing kustomization.yaml. The namespace is "default" unless ns is given.
+
+      Usage:
+        go-task templates:k-kustomize-dir [ns=<namespace>] -- <directory>...
+
+      Example:
+        go-task templates:k-kustomize-dir ns=media -- cluster/sonarr cluster/radarr
+    preconditions:
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No directories given, pass them after --"
+      - sh: "for d in {{.CLI_ARGS}}; do test -d \"$d\" || exit 1; done"
+        msg: "Not all of these directories exist: {{.CLI_ARGS}}"
+    cmds:
+      - for: { var: CLI_ARGS_LIST }
+        task: kustomize-dir
+        vars:
+          dir: "{{osClean .ITEM}}"
+
+  kustomize-dir:
+    internal: true
     vars:
       ns: '{{.ns | default "default"}}'
-      pwd:
-        sh: pwd
-      dir: '{{.dir | default .pwd}}'
       kustomization_file: '{{.dir}}/kustomization.yaml'
-    preconditions:
-      - sh: "[ ! -f '{{.kustomzation_file}}' ]"
-        msg: "{{.kustomization_file}} already exists"
     cmds:
       - |
         cat > '{{.kustomization_file}}' << EOL
@@ -125,19 +195,41 @@ tasks:
       - git ls-files -cmo --exclude-standard --deduplicate '{{.dir}}' | grep -v "{{.dir}}/[^/]*/" | grep -v /$ | grep -v "kustomization.yaml" | sed 's#{{.dir}}/##'  | sed 's/^/ - /' >> '{{.kustomization_file}}'
 
   k-disable:
-    desc: disable an app (Renovate ignores disabled/). Its namespace stays; moving that to disabled/namespaces deletes it and its volumes
+    desc: Disable apps by moving them to disabled/
+    summary: |
+      Moves cluster/<app> and its Flux kustomization to disabled/, which Renovate ignores.
+      The namespace stays; moving that to disabled/namespaces deletes it and its volumes.
+
+      Usage:
+        go-task templates:k-disable -- <app>...
+
+      Example (a path works too):
+        go-task templates:k-disable -- sonarr cluster/radarr
     preconditions:
-      - sh: "[ '{{.name}}' != '<no value>' ]"
-        msg: "Variable .name is not set"
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No apps given, pass them after --"
+      - sh: "for a in {{.CLI_ARGS}}; do a=$(basename \"$a\"); test -d cluster/$a && test -f bootstrap/kustomizations/kustomization-$a.yaml || exit 1; done"
+        msg: "Not all of these apps are enabled: {{.CLI_ARGS}}"
     cmds:
-      - mv bootstrap/kustomizations/kustomization-{{.name}}.yaml disabled/kustomizations/
-      - mv cluster/{{.name}} disabled/cluster/
+      - for: { var: CLI_ARGS_LIST }
+        cmd: mv bootstrap/kustomizations/kustomization-{{osBase .ITEM}}.yaml disabled/kustomizations/ && mv cluster/{{osBase .ITEM}} disabled/cluster/
 
   k-enable:
-    desc: enable an app from the disabled dir (move its namespace and helmrepository back too, if they are in disabled/)
+    desc: Enable apps by moving them back from disabled/
+    summary: |
+      Moves disabled/cluster/<app> and its Flux kustomization back.
+      Move the namespace and helmrepository back too, if they are in disabled/.
+
+      Usage:
+        go-task templates:k-enable -- <app>...
+
+      Example (a path works too):
+        go-task templates:k-enable -- sonarr disabled/cluster/radarr
     preconditions:
-      - sh: "[ '{{.name}}' != '<no value>' ]"
-        msg: "Variable .name is not set"
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No apps given, pass them after --"
+      - sh: "for a in {{.CLI_ARGS}}; do a=$(basename \"$a\"); test -d disabled/cluster/$a && test -f disabled/kustomizations/kustomization-$a.yaml || exit 1; done"
+        msg: "Not all of these apps are disabled: {{.CLI_ARGS}}"
     cmds:
-      - mv disabled/kustomizations/kustomization-{{.name}}.yaml bootstrap/kustomizations/
-      - mv disabled/cluster/{{.name}} cluster/
+      - for: { var: CLI_ARGS_LIST }
+        cmd: mv disabled/kustomizations/kustomization-{{osBase .ITEM}}.yaml bootstrap/kustomizations/ && mv disabled/cluster/{{osBase .ITEM}} cluster/

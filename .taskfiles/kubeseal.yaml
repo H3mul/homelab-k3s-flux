@@ -1,39 +1,89 @@
 version: "3"
 tasks:
   seal:
-    desc: kubeseal a secret yaml file
+    desc: Seal secret files
+    summary: |
+      Seals each file into sealed-<file name> next to it, overwriting an existing one.
+      Needs access to the cluster.
+
+      Usage:
+        go-task kubeseal:seal -- <file>...
+
+      Example:
+        go-task kubeseal:seal -- cluster/inventree/secret-*.yaml
+
+      Wide globs like cluster/**/secret-*.yaml also match the plaintext
+      secret-*-restic.yaml and secret-unsealed-*.yaml files, which are not meant to be sealed.
     preconditions:
-      - sh: "test '{{.file}}' != '<no value>'"
-        msg: "Variable .file is not set"
-      - sh: "test -f {{.file}}"
-        msg: "File {{.file}} does not exist"
-    vars:
-      filename:
-        sh: basename {{.file}}
-      dir:
-        sh: dirname {{.file}}
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No files given, pass them after --"
+      - sh: "for f in {{.CLI_ARGS}}; do test -f \"$f\" || exit 1; done"
+        msg: "Not all of these files exist: {{.CLI_ARGS}}"
     cmds:
-      - kubeseal --controller-name=sealed-secrets --controller-namespace=sealed-secrets < {{.file}} > {{.dir}}/sealed-{{.filename}} -o yaml
+      - for: { var: CLI_ARGS_LIST }
+        cmd: kubeseal --controller-name=sealed-secrets --controller-namespace=sealed-secrets < {{.ITEM | q}} > {{printf "%s/sealed-%s" (osDir .ITEM) (osBase .ITEM) | q}} -o yaml
+
+  merge:
+    desc: Merge secret files into their existing sealed files
+    summary: |
+      Seals the keys of each file into the existing sealed-<file name> next to it.
+      Adds new keys and overwrites those with the same name. Everything else in the sealed
+      file stays, including its template. To remove a key, delete its line under encryptedData.
+      Needs access to the cluster.
+
+      Usage:
+        go-task kubeseal:merge -- <file>...
+
+      Example:
+        go-task kubeseal:merge -- cluster/authelia/secret-authelia-users.yaml
+    preconditions:
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No files given, pass them after --"
+      - sh: "for f in {{.CLI_ARGS}}; do test -f \"$f\" || exit 1; done"
+        msg: "Not all of these files exist: {{.CLI_ARGS}}"
+      - sh: "for f in {{.CLI_ARGS}}; do test -f \"$(dirname \"$f\")/sealed-$(basename \"$f\")\" || exit 1; done"
+        msg: "Not all of these files have a sealed- file to merge into, use kubeseal:seal for new ones"
+    cmds:
+      - for: { var: CLI_ARGS_LIST }
+        cmd: kubeseal --controller-name=sealed-secrets --controller-namespace=sealed-secrets -o yaml --merge-into {{printf "%s/sealed-%s" (osDir .ITEM) (osBase .ITEM) | q}} < {{.ITEM | q}}
 
   validate:
-    desc: Check if the file can be unsealed by the current controller (any of the keys stored in kube namespace)
+    desc: Check that the cluster can unseal sealed secret files
+    summary: |
+      Checks the files against all keys stored in the cluster.
+
+      Usage:
+        go-task kubeseal:validate -- <file>...
+
+      Example:
+        go-task kubeseal:validate -- cluster/**/sealed-secret-*.yaml
     preconditions:
-      - sh: "test '{{.file}}' != '<no value>'"
-        msg: "Variable .file is not set"
-      - sh: "test -f {{.file}}"
-        msg: "File {{.file}} does not exist"
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No files given, pass them after --"
+      - sh: "for f in {{.CLI_ARGS}}; do test -f \"$f\" || exit 1; done"
+        msg: "Not all of these files exist: {{.CLI_ARGS}}"
     cmds:
-      - kubeseal --validate --controller-name=sealed-secrets --controller-namespace=sealed-secrets < {{.file}}
+      - for: { var: CLI_ARGS_LIST }
+        cmd: kubeseal --validate --controller-name=sealed-secrets --controller-namespace=sealed-secrets < {{.ITEM | q}}
 
   reencrypt:
-    desc: run kubeseal --re-encrypt on a file
+    desc: Re-encrypt sealed secret files with the latest key
+    summary: |
+      Re-encrypts the files in place. Needs access to the cluster.
+
+      Usage:
+        go-task kubeseal:reencrypt -- <file>...
+
+      Example:
+        go-task kubeseal:reencrypt -- cluster/inventree/sealed-secret-*.yaml
     preconditions:
-      - sh: "test '{{.file}}' != '<no value>'"
-        msg: "Variable .file is not set"
-      - sh: "test -f {{.file}}"
-        msg: "File {{.file}} does not exist"
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No files given, pass them after --"
+      - sh: "for f in {{.CLI_ARGS}}; do test -f \"$f\" || exit 1; done"
+        msg: "Not all of these files exist: {{.CLI_ARGS}}"
     cmds:
-      - kubeseal --re-encrypt --controller-name=sealed-secrets --controller-namespace=sealed-secrets -o yaml < {{.file}} | sponge {{.file}}
+      - for: { var: CLI_ARGS_LIST }
+        cmd: kubeseal --re-encrypt --controller-name=sealed-secrets --controller-namespace=sealed-secrets -o yaml < {{.ITEM | q}} | sponge {{.ITEM | q}}
 
   reencrypt-all:
     desc: run kubeseal --re-encrypt on all sealed-secret*.yaml files
@@ -42,16 +92,30 @@ tasks:
         find . -name 'sealed-secret-*.yaml' -type f | xargs -I {} -P 0 sh -c 'echo "Re-encrypting: $1" && kubeseal --re-encrypt --controller-name=sealed-secrets --controller-namespace=sealed-secrets -o yaml < "$1" | sponge "$1"' _ {}
 
   unseal:
-    desc: kubeseal decrypt a sealed secret yaml file using the latest stored private key, output as a Secret with stringData
+    desc: Unseal sealed-* files into plaintext secrets
+    summary: |
+      Decrypts each file locally, with the latest private key in sealed-secrets.sops.yaml,
+      into a Secret with stringData next to it, without the sealed- prefix.
+      Overwrites an existing plaintext file. File names must start with sealed-.
+
+      Usage:
+        go-task kubeseal:unseal -- <file>...
+
+      Example:
+        go-task kubeseal:unseal -- cluster/inventree/sealed-secret-*.yaml
     preconditions:
-      - sh: "test '{{.file}}' != '<no value>'"
-        msg: "Variable .file is not set"
-      - sh: "test -f {{.file}}"
-        msg: "File {{.file}} does not exist"
+      - sh: "set -- {{.CLI_ARGS}}; test $# -gt 0"
+        msg: "No files given, pass them after --"
+      - sh: "for f in {{.CLI_ARGS}}; do test -f \"$f\" || exit 1; done"
+        msg: "Not all of these files exist: {{.CLI_ARGS}}"
+      - sh: "for f in {{.CLI_ARGS}}; do [[ $(basename \"$f\") == sealed-* ]] || exit 1; done"
+        msg: "Not all file names start with sealed-, unsealing would overwrite the others"
     cmds:
-      - |
-        kubeseal --recovery-unseal -o yaml --recovery-private-key <(sops -d sealed-secrets.sops.yaml | yq -r '.items[-1].data["tls.key"] | @base64d') < {{.file}} \
-          | yq -y 'if .data then .stringData = (.data | map_values(@base64d)) | del(.data) else . end'
+      # Decrypt into a variable first, so a failure does not truncate an existing file
+      - for: { var: CLI_ARGS_LIST }
+        cmd: |
+          secret=$(kubeseal --recovery-unseal -o yaml --recovery-private-key <(sops -d sealed-secrets.sops.yaml | yq -r '.items[-1].data["tls.key"] | @base64d') < {{.ITEM | q}}) \
+            && echo "$secret" | yq -y 'if .data then .stringData = (.data | map_values(@base64d)) | del(.data) else . end' > {{printf "%s/%s" (osDir .ITEM) (osBase .ITEM | trimPrefix "sealed-") | q}}
 
   fetch-keys:
     desc: Fetch all sealed-secret keys from kubernetes namespace and store them safely in this repo
