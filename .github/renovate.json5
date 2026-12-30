@@ -88,6 +88,12 @@
             // H3mul/containers takes at most one upstream release per week.
             "matchPackageNames": ["ghcr.io/h3mul/calibre-web-nextgen"],
             "automerge": false
+        },
+        {
+            // The login in front of other apps: a new version may need a change to its configuration
+            "matchPackageNames": ["authelia/authelia"],
+            "matchUpdateTypes": ["minor", "major"],
+            "automerge": false
         }
     ]
 }
