@@ -123,7 +123,7 @@ spec:
             app:
               - path: /cache
 
-      # Automatic import is not used: always empty
+      # Uploads land here, and NextGen imports them. Temporary: a file that waits here is lost with the pod
       ingest:
         type: emptyDir
         advancedMounts:
