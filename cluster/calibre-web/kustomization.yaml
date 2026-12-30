@@ -6,6 +6,7 @@ resources:
   - kustomization-calibre-config-restic.yaml
   - replication-source-b2-calibre-web-config.yaml
   - persistent-volume-claim-calibre-books.yaml
+  - persistent-volume-claim-calibre-ingest.yaml
 configMapGenerator:
   - name: calibre-web-scripts
     files:

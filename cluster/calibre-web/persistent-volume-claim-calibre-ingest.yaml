@@ -1,0 +1,32 @@
+# NextGen imports what lands here. A book in the subfolder "boox" gets the mark boox in #shelf.
+# The folder must exist on the NAS and belong to the fileshare user, or calibre-web and qBittorrent do not start
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: calibre-ingest
+  namespace: media
+spec:
+  resources:
+    requests:
+      storage: 1Mi
+  accessModes:
+  - ReadWriteMany
+  storageClassName: nfs-media-books-ingest
+
+---
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-books-ingest-pv
+  namespace: media
+spec:
+  storageClassName: nfs-media-books-ingest
+  capacity:
+    storage: 1Mi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: ${NAS_HOST}
+    path: /mnt/hdd-replicated/Storage/Books/calibre-autoingest

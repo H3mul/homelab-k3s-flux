@@ -105,3 +105,11 @@ spec:
         globalMounts:
           - path: /downloads
         existingClaim: qbittorrent-download
+
+      # autobrr saves books here, in the subfolder "boox". They cannot seed: calibre-web removes them after the import
+      calibre-ingest:
+        existingClaim: calibre-ingest # from cluster/calibre-web
+        advancedMounts:
+          qbittorrent:
+            app:
+              - path: /calibre-autoingest
