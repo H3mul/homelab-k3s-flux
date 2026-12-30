@@ -1,0 +1,10 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: syncthing-login
+spec:
+  credentialInjection:
+    overwrite: true
+    credential:
+      valueRef:
+        name: syncthing-gui # key credential
