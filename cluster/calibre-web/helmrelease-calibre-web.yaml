@@ -29,7 +29,7 @@ spec:
           library-check:
             image: &image
               repository: ghcr.io/h3mul/calibre-web-nextgen
-              tag: v4.1.118@sha256:b7f4e72bdf1c45c63411995576a99ad46b03d2c163cca45df3744d83830b36c6
+              tag: v4.1.122@sha256:cc42c3c75e6b5d36c94734dbc9d329716cae68b822d16501b6e1a11a7ce269d7
             command: ["test", "-f", "/calibre-library/metadata.db"]
             securityContext: &unprivileged
               runAsNonRoot: true
