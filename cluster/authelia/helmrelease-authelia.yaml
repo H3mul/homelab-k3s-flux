@@ -32,7 +32,7 @@ spec:
           users:
             image: &image
               repository: authelia/authelia
-              tag: 4.39.28
+              tag: 4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
             restartPolicy: Always # runs next to the app, and starts before it
             command:
               - sh
