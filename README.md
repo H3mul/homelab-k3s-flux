@@ -156,19 +156,6 @@ kubeseal --recovery-unseal --recovery-private-key <(sops -d sealed-secrets.sops.
 
 All these commands and more are in [`.taskfiles/kubeseal.yaml`](.taskfiles/kubeseal.yaml) for convenience with Taskfile
 
-## Shared login
-
-Apps behind Authelia (`auth.hemul.net`) ask for one shared login. Its users are in one sealed secret, so anyone can make their own login or change their password, without a key and without telling anybody the password:
-
-```bash
-scripts/authelia-user.sh <name>   # needs openssl, kubectl and kubeseal, but no access to the cluster
-git commit -am "Update login of <name>"   # one changed line; then open a pull request
-```
-
-It works a few minutes after the merge, without a restart. To remove a user, delete their line in [`sealed-secret-authelia-users.yaml`](cluster/authelia/sealed-secret-authelia-users.yaml); administrators are on the list `$admins` in the same file.
-
-To put an app behind the login, copy `cluster/syncthing/securitypolicy-syncthing.yaml`, and add a rule for its host in `cluster/authelia/helmrelease-authelia.yaml` and its namespace in `cluster/authelia/referencegrant-authelia.yaml`.
-
 ## Troubleshoot
 
 ### Annual Cluster Certificate Expiration
