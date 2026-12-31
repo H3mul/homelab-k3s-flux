@@ -24,8 +24,16 @@ spec:
             image:
               repository: ghcr.io/flaresolverr/flaresolverr
               tag: v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
+            # Cloudflare rejects Chrome's headless mode, so run it in a window on a virtual display.
+            # Go back to the image's own command once a release has FlareSolverr/FlareSolverr#1844
             env:
               TZ: ${TIMEZONE}
+              HEADLESS: "false"
+              DISPLAY: ":99"
+            args:
+              - sh
+              - -c
+              - Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp & sleep 1; exec /usr/local/bin/python -u /app/flaresolverr.py
             resources:
               limits:
                 memory: 2Gi
