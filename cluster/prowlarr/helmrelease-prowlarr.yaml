@@ -68,6 +68,8 @@ spec:
           - backendRefs:
               - identifier: app
                 port: http
+            timeouts:
+              request: 120s # Envoy's default of 15s cuts off searches that wait on a slow indexer
 
     persistence:
       config:
