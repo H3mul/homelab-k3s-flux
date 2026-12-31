@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/h3mul/netboot-xyz
-              tag: 3.0.3@sha256:0529ed3442e0de0cb78b709415dd5179489dbc95bb6feed35df8ba3a5b639fdf
+              tag: 3.0.3@sha256:c7a547a499b7456f988d1d76c200cfc8f73eae0d67fce978ad136fdae488b66a
             probes:
               liveness:
                 enabled: true
