@@ -18,7 +18,7 @@ spec:
           containers:
 
           - name: timelapser
-            image: ghcr.io/h3mul/timelapser:v0.1.0@sha256:f3cabc8ca1839a9df236610f92af9cab91240d62d5473bb8982d879e6c62d727
+            image: ghcr.io/h3mul/timelapser:v0.1.0@sha256:bd1bf40b4a2bcc738d44ca22fdfbb9e000f385e6023b139cd870c737225b8323
             imagePullPolicy: Always
 
             securityContext:
