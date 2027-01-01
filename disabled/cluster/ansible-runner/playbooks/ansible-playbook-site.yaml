@@ -178,7 +178,7 @@
                 # - --api.insecure=true
 
             wireguard:
-              image: linuxserver/wireguard:1.0.20260223@sha256:86067540fddbd991baa16ddb21ece0f51af2fad829ab2221c443d3e6b243bff3
+              image: linuxserver/wireguard:1.0.20260223@sha256:1f8e03a8c67d9c8ce1c468cd467f78de58c87caf5ac98fb97a2a944c88168aa5
               container_name: wireguard
               environment:
                 LOG_CONFS: "true"
