@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: happierdev/relay-server
-              tag: stable@sha256:e986e52aa2ff19aa6aa753ee6232f0fda092074f0a681701ac7d931a93ad9789
+              tag: stable@sha256:8b6f80e2633e953c01ca48ce58e5c39bb99f712e2afdf1209e2f90a0bd0caa36
             env:
               TZ: ${TIMEZONE}
               PORT: "3005"
