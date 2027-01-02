@@ -24,7 +24,7 @@ spec:
           app:
             image: &image
               repository: inventree/inventree
-              tag: 1.8.0@sha256:cc736902100f476939f2698da435e4b17be56a9daf2474dc4cc144d08d4a0068
+              tag: 1.8.1@sha256:6a488c5bea6a9883f724d526dd0a1113039b0fb038badc8351cac70d5600e432
             env: &env
               INVENTREE_SITE_URL: https://inventree.${CLUSTER_DOMAIN}
               INVENTREE_USE_X_FORWARDED_HOST: "True"
